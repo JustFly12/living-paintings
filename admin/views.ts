@@ -10,7 +10,7 @@ const encoded = (value: string) => encodeURIComponent(value);
 
 function page(title: string, current: 'review' | 'timeline', body: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)} · Living Paintings</title><link rel="stylesheet" href="/studio.css"></head><body>
+  <title>${esc(title)} · Living Paintings</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/navigation.js"></script></head><body>
   <a href="#content" class="skip-link">Skip to content</a>
   <header class="masthead"><div class="masthead-inner">
     <a class="brand" href="/"><span aria-hidden="true" class="brand-mark"></span>Living Paintings</a>
@@ -18,6 +18,7 @@ function page(title: string, current: 'review' | 'timeline', body: string) {
       <a href="/timeline"${current === 'timeline' ? ' aria-current="page"' : ''}>Playback timeline</a></nav>
     <span class="local"><span aria-hidden="true"></span>Private pilot</span>
   </div></header>
+  <div role="status" aria-live="polite" id="studio-message"></div>
   <main id="content" class="outer">${body}</main>
   </body></html>`;
 }

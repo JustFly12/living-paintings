@@ -167,3 +167,5 @@ textarea::placeholder { color: var(--muted); }
   .empty-pane { margin-top: 0; }
   .collection nav { grid-template-columns: 1fr; }
 }
+
+#studio-message:not(:empty) { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 4; background: #243a32; color: white; padding: .65rem 1.1rem; border-radius: .4rem; box-shadow: 0 2px 12px #0003; }

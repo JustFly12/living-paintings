@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,7 @@ if (!/^\d+$/.test(values.port) || port > 65535) throw new Error('Use a port betw
 const host = '127.0.0.1';
 let origin: string;
 const css = readFileSync(new URL('./studio.css', import.meta.url));
+const navigation = stripTypeScriptTypes(readFileSync(new URL('./navigation.ts', import.meta.url), 'utf8'));
 const html = 'text/html; charset=utf-8';
 const plain = 'text/plain; charset=utf-8';
 const reviewLimit = 16_384;
@@ -58,7 +60,7 @@ function sameLocalOrigin(request: IncomingMessage) {
 function requestProtection(response: ServerResponse) {
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-  response.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+  response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
   // Preserve the Origin header on same-origin browser form submissions.
   response.setHeader('Referrer-Policy', 'same-origin');
   response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -116,6 +118,7 @@ async function serve(request: IncomingMessage, response: ServerResponse) {
     response.setHeader('Allow', candidateRoute ? 'POST' : 'GET');
     return send(response, 405, plain, 'Method not allowed');
   }
+  if (url.pathname === '/navigation.js') return send(response, 200, 'text/javascript; charset=utf-8', navigation);
   if (url.pathname === '/studio.css') return send(response, 200, 'text/css; charset=utf-8', css);
   if (url.pathname === '/timeline') {
     try {
