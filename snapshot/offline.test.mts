@@ -30,10 +30,11 @@ test('offline playback survives an incomplete revision, retry and rollback', (t)
   const manifest = join(root, 'input.json');
   const store = join(root, 'device');
   const journal = join(root, 'journal.sqlite3');
-  const publish = (version: string, displayId: string) => {
+  const publish = (version: string, displayId: string, time: string) => {
     writeFileSync(bindings, JSON.stringify({[displayId]: {kind: 'original', id: 'LP04'}}));
     writeFileSync(manifest, JSON.stringify({version, schedule: {timezone: 'Europe/Prague',
-      slots: [{time: '08:00', period: 'morning'}]}, chapters: {},
+      slots: [], calendar: {weekday: [{time: '08:00', image: displayId}], holiday: [],
+        overrides: {'2026-12-02': [{time, image: displayId}]}}}, chapters: {},
       assets: [{id: displayId, painting_id: 'LP04', kind: 'original',
         label: 'SYNTHETIC original', approved: true}]}));
     return node('snapshot/publish.mts', '--project', root, '--manifest', manifest,
@@ -41,10 +42,10 @@ test('offline playback survives an incomplete revision, retry and rollback', (t)
   };
   const sync = (source: string) => node('pi/sync.mts', 'sync', '--source', source, '--store', store);
   const current = () => node('pi/sync.mts', 'current', '--store', store);
-  const tick = (day: string) => JSON.parse(execFileSync('python3', ['-B', '-m', 'playback', 'tick',
-    '--manifest', current(), '--db', journal, '--at', day + 'T08:00:00+01:00'],
+  const tick = (day: string, time = '08:00') => JSON.parse(execFileSync('python3', ['-B', '-m', 'playback', 'tick',
+    '--manifest', current(), '--db', journal, '--at', `${day}T${time}:00+01:00`],
     {cwd: repo, encoding: 'utf8'}));
-  const first = publish('synthetic-v1', 'synthetic-original');
+  const first = publish('synthetic-v1', 'synthetic-original', '08:00');
   sync(first);
   assert.equal(tick('2026-11-30').image_id, 'synthetic-original');
   const secondPixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC', 'base64');
@@ -55,27 +56,49 @@ test('offline playback survives an incomplete revision, retry and rollback', (t)
   intake.paintings[0].revisions.push({id: 'r2', original: replacement, reference: replacement});
   intake.paintings[0].active_revision = 'r2';
   writeFileSync(intakePath, JSON.stringify(intake));
-  const second = publish('synthetic-v2', 'synthetic-reshoot');
+  const second = publish('synthetic-v2', 'synthetic-reshoot', '09:15');
   assert.notEqual(basename(first), basename(second));
   const payload = join(second, 'files', replacement.sha256);
   renameSync(payload, payload + '.withheld');
   assert.throws(() => sync(second));
   renameSync(join(root, 'published'), join(root, 'disconnected'));
-  assert.equal(tick('2026-12-01').schedule_version, 'synthetic-v1');
+  const offline = tick('2026-12-01');
+  assert.equal(offline.schedule_version, 'synthetic-v1');
+  assert.match(offline.reason, /^Fixed slot/);
+  assert.equal(offline.history_count, 1);
   renameSync(join(root, 'disconnected'), join(root, 'published'));
   renameSync(payload + '.withheld', payload);
   sync(second);
-  const next = tick('2026-12-02');
+  assert.equal(tick('2026-12-02').reason, 'No scheduled slot');
+  const next = tick('2026-12-02', '09:15');
   assert.equal(next.schedule_version, 'synthetic-v2');
   assert.equal(next.image_id, 'synthetic-reshoot');
   assert.equal(next.action, 'display');
+  const replay = tick('2026-12-02', '09:15');
+  assert.equal(replay.action, 'duplicate');
+  assert.equal(replay.history_count, 2);
   const resolveImage = (id: string) => readFileSync(node('pi/sync.mts', 'resolve', '--store', store, '--id', id));
   assert.deepEqual(resolveImage(next.image_id), secondPixel);
-  const older = JSON.parse(execFileSync('python3', ['-B', '-m', 'playback', 'back', '--db', journal],
-    {cwd: repo, encoding: 'utf8'}));
+  const browse = (direction: 'back' | 'current') => JSON.parse(execFileSync('python3',
+    ['-B', '-m', 'playback', direction, '--db', journal], {cwd: repo, encoding: 'utf8'}));
+  renameSync(join(root, 'published'), join(root, 'disconnected'));
+  const older = browse('back');
   assert.equal(older.image_id, 'synthetic-original');
+  assert.equal(older.history_count, 2);
   assert.deepEqual(resolveImage(older.image_id), pixel);
+  const oldest = browse('back');
+  assert.equal(oldest.action, 'hold');
+  assert.equal(oldest.image_id, 'synthetic-original');
+  assert.equal(oldest.history_count, 2);
+  const resumed = browse('current');
+  assert.equal(resumed.image_id, 'synthetic-reshoot');
+  assert.equal(resumed.history_count, 2);
+  renameSync(join(root, 'disconnected'), join(root, 'published'));
   const journalBefore = readFileSync(journal);
+  const sourceManifestBefore = readFileSync(join(second, 'manifest.json'));
+  sync(second);
+  assert.deepEqual(readFileSync(journal), journalBefore);
+  assert.deepEqual(readFileSync(join(second, 'manifest.json')), sourceManifestBefore);
   node('pi/sync.mts', 'rollback', '--store', store);
   assert.equal(JSON.parse(readFileSync(current(), 'utf8')).version, 'synthetic-v1');
   assert.deepEqual(readFileSync(journal), journalBefore);

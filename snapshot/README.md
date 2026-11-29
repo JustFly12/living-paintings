@@ -53,6 +53,31 @@ the relevant catalogue and hash checks. The resulting manifest marks every
 verified asset as approved. Remove unselected assets, bindings and references
 before publication.
 
+### Include the editable calendar
+
+An optional `schedule.calendar` adds two default days and per-date overrides to
+a `Europe/Prague` manifest. Keep `schedule.slots` for legacy automatic slot
+policies, or set it to `[]` when there are none.
+
+```json
+{
+  "weekday": [{"time": "08:00", "image": "auto"}],
+  "holiday": [{"time": "10:30", "image": "LP04-original-r1"}],
+  "overrides": {
+    "2026-12-23": [{"time": "13:15", "image": "LP04-original-r1"}],
+    "2026-12-24": []
+  }
+}
+```
+
+Use each local `HH:MM` time once per list. The `image` value is the reserved
+`auto` choice or an exact asset ID in the same published snapshot. Overrides
+use local `YYYY-MM-DD` dates and replace the entire default for that day. An
+empty list skips all slots for the day. Remove an override to inherit the
+default again. The publisher and Pi both validate the calendar and its image
+references. See [calendar playback](../docs/playback.md#editable-calendar) for
+the rules the Pi applies offline.
+
 ## Write the revision
 
 From the repository root, save the schedule above as `private/display-manifest.json`

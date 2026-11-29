@@ -36,6 +36,81 @@ class SchedulerTests(unittest.TestCase):
     def manifest(self, *assets, **changes):
         return replace(Manifest("v1", self.schedule, assets), **changes)
 
+    def calendar_manifest(self, calendar, **settings):
+        path = self.db.parent / "manifest.json"
+        path.write_text(json.dumps({
+            "version": "calendar-v1",
+            "schedule": {"timezone": "Europe/Prague", "slots": [], "calendar": calendar, **settings},
+            "assets": [vars(asset) for asset in (
+                self.original, self.normal,
+                Asset("morning", "LP01", "Morning", "variation", periods=("morning",), approved=True),
+                Asset("day", "LP01", "Day", "variation", periods=("day",), approved=True),
+                Asset("sleep", "LP01", "Sleeping", "sleep", periods=("evening",), approved=True),
+            )],
+        }))
+        return load_manifest(path)
+
+    def test_calendar_uses_prague_date_for_weekday_weekend_and_holidays(self):
+        manifest = self.calendar_manifest({
+            "weekday": [{"time": "00:30", "image": "original"}],
+            "holiday": [{"time": "00:30", "image": "normal"}],
+            "overrides": {},
+        })
+        for utc_time, expected in (
+            ("2026-04-01T22:30:00+00:00", "original"),  # Thursday, April 2
+            ("2026-04-02T22:30:00+00:00", "normal"),  # Good Friday
+            ("2026-04-05T22:30:00+00:00", "normal"),  # Easter Monday
+            ("2026-04-06T22:30:00+00:00", "original"),
+            ("2026-04-10T22:30:00+00:00", "normal"),  # Saturday
+            ("2026-12-22T23:30:00+00:00", "original"),
+            ("2026-12-23T23:30:00+00:00", "normal"),  # Christmas Eve
+        ):
+            with self.subTest(utc_time=utc_time):
+                self.assertEqual(self.journal.tick(manifest, moment(utc_time)).image_id, expected)
+
+    def test_calendar_date_override_replaces_default_and_empty_override_skips_day(self):
+        manifest = self.calendar_manifest({
+            "weekday": [{"time": "08:00", "image": "original"}],
+            "holiday": [],
+            "overrides": {"2026-12-01": [{"time": "09:15", "image": "normal"}], "2026-12-02": []},
+        }, slots=[{"time": "08:00", "period": "morning", "fixed_image": "original"}])
+        self.assertEqual(tick(self.journal, manifest, 1).reason, "No scheduled slot")
+        self.assertEqual(tick(self.journal, manifest, 1, "09:15").image_id, "normal")
+        self.assertEqual(tick(self.journal, manifest, 2).reason, "No scheduled slot")
+        self.assertEqual(tick(self.journal, manifest, 3).image_id, "original")
+
+    def test_calendar_automatic_slots_use_legacy_period_and_bedtime_policies(self):
+        manifest = self.calendar_manifest({
+            "weekday": [{"time": "08:00", "image": "auto"}, {"time": "20:00", "image": "auto"}],
+            "holiday": [], "overrides": {},
+        }, slots=[{"time": "08:00", "period": "day", "fixed_image": "original"},
+                  {"time": "20:00", "period": "evening", "bedtime": True}])
+        day = next(asset for asset in manifest.assets if asset.id == "day")
+        sleep = next(asset for asset in manifest.assets if asset.id == "sleep")
+        manifest = replace(manifest, assets=(day, sleep, replace(self.original, periods=("morning",))))
+        self.assertEqual(tick(self.journal, manifest, 1).image_id, "day")
+        self.assertEqual(tick(self.journal, manifest, 1, "20:00").image_id, "sleep")
+
+    def test_calendar_infers_period_at_a_new_time(self):
+        manifest = self.calendar_manifest({
+            "weekday": [{"time": "11:40", "image": "auto"}, {"time": "15:30", "image": "auto"}],
+            "holiday": [], "overrides": {},
+        })
+        manifest = replace(manifest, assets=tuple(asset for asset in manifest.assets if asset.id in {"morning", "day"}))
+        self.assertEqual(tick(self.journal, manifest, 1, "11:40").image_id, "morning")
+        self.assertEqual(tick(self.journal, manifest, 1, "15:30").image_id, "day")
+
+    def test_calendar_fixed_image_obeys_reveal_quiet_and_away(self):
+        manifest = self.calendar_manifest({
+            "weekday": [{"time": "08:00", "image": "normal"}, {"time": "20:00", "image": "normal"}],
+            "holiday": [], "overrides": {},
+        }, reveal_until="2026-12-01T09:00:00+01:00", reveal_pins={"2026-12-01T08:00": "original"},
+            quiet=[["20:00", "07:00"]], away=[["2026-12-02T07:50:00+01:00", "2026-12-02T08:30:00+01:00"]])
+        self.assertEqual(tick(self.journal, manifest, 1).image_id, "original")
+        self.assertIn("Quiet period", tick(self.journal, manifest, 1, "20:00").reason)
+        self.assertIn("Away period", tick(self.journal, manifest, 2).reason)
+        self.assertEqual(tick(self.journal, manifest, 3).image_id, "normal")
+
     def test_reveal_pin_never_falls_back_to_a_variation(self):
         self.schedule = replace(
             self.schedule,

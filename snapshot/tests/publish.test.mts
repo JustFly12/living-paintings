@@ -256,3 +256,41 @@ test('requires the real case of a named scheduler timezone', t => {
     assert.match(result.stderr, /timezone/i);
   }
 });
+
+test('publishes weekday, holiday and date override slots in the snapshot manifest', t => {
+  const { manifest, publish } = setup(t);
+  const calendar = {
+    weekday: [{ time: '08:00', image: 'auto' }],
+    holiday: [{ time: '10:00', image: 'variation-1' }],
+    overrides: { '2028-02-29': [{ time: '09:15', image: 'original-1' }], '2026-12-24': [] },
+  };
+  const result = publish({ ...manifest, schedule: { ...manifest.schedule, calendar } });
+  assert.equal(result.status, 0, result.stderr);
+  const published = JSON.parse(readFileSync(join(result.stdout.trim(), 'manifest.json'), 'utf8'));
+  assert.deepEqual(published.schedule.calendar, calendar);
+});
+
+test('rejects malformed calendar slots and references to assets outside the snapshot', t => {
+  const { manifest, output, publish } = setup(t);
+  const slot = { time: '08:00', image: 'original-1' };
+  const calendar = { weekday: [slot], holiday: [slot], overrides: {} };
+  const cases = [
+    [null, /calendar must be an object/],
+    [{ ...calendar, weekday: undefined }, /weekday/],
+    [{ ...calendar, holiday: [{ ...slot, time: '24:00' }] }, /HH:MM/],
+    [{ ...calendar, holiday: [{ ...slot, bed: true }] }, /Unknown.*bed/],
+    [{ ...calendar, weekday: [slot, { ...slot, image: 'auto' }] }, /Duplicate.*08:00/],
+    [{ ...calendar, overrides: { '2026-02-29': [slot] } }, /Invalid.*override.*2026-02-29/i],
+    [{ ...calendar, overrides: { '2026-12-24': null } }, /2026-12-24.*array/],
+    [{ ...calendar, overrides: { '2026-12-24': [{ ...slot, image: 'unknown' }] } }, /2026-12-24.*unknown/i],
+  ] as const;
+  for (const [invalid, message] of cases) {
+    const result = publish({ ...manifest, schedule: { ...manifest.schedule, calendar: invalid } });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, message);
+  }
+  const invalidZone = publish({ ...manifest, schedule: { ...manifest.schedule, calendar, timezone: 'UTC' } });
+  assert.equal(invalidZone.status, 1);
+  assert.match(invalidZone.stderr, /Europe\/Prague/);
+  assert.deepEqual(readdirSync(output), []);
+});

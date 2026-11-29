@@ -29,9 +29,10 @@ export function string(value: unknown, label: string): string {
   return value;
 }
 
-function wallTime(value: unknown, label: string) {
+function wallTime(value: unknown, label: string): string {
   const text = string(value, label);
   if (text.length !== 5 || !clock.test(text)) throw new Error(`${label} must use HH:MM`);
+  return text;
 }
 
 function calendarDate(text: string): boolean {
@@ -77,10 +78,35 @@ function validateAsset(value: unknown): Asset {
   return asset as Asset;
 }
 
+function validateCalendar(value: unknown, assets: Map<string, Asset>) {
+  const calendar = object(value, 'calendar', ['weekday', 'holiday', 'overrides']);
+  const slots = (value: unknown, label: string) => {
+    const times = new Set<string>();
+    for (const entry of array(value, label)) {
+      const slot = object(entry, `${label} slot`, ['time', 'image']);
+      const time = wallTime(slot.time, `${label} slot time`);
+      if (times.has(time)) throw new Error(`Duplicate ${label} slot time ${time}`);
+      times.add(time);
+      const image = string(slot.image, `${label} slot image`);
+      if (image !== 'auto' && !assets.has(image)) {
+        throw new Error(`${label} slot ${time} references unknown image ${image}`);
+      }
+    }
+  };
+  slots(calendar.weekday, 'calendar weekday');
+  slots(calendar.holiday, 'calendar holiday');
+  for (const [date, value] of Object.entries(object(calendar.overrides, 'calendar overrides'))) {
+    if (date.length !== 10 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !calendarDate(date)) {
+      throw new Error(`Invalid calendar override date ${date}`);
+    }
+    slots(value, `calendar override ${date}`);
+  }
+}
+
 function validateSchedule(settings: unknown, assets: Map<string, Asset>, chapters: Set<string>) {
   const schedule = object(settings, 'schedule', [
     'timezone', 'slots', 'reveal_until', 'reveal_pins', 'quiet', 'away', 'story_days',
-    'weather_chapter', 'weather_max_age_hours',
+    'weather_chapter', 'weather_max_age_hours', 'calendar',
   ]);
   const zone = string(schedule.timezone, 'schedule timezone');
   try {
@@ -91,6 +117,10 @@ function validateSchedule(settings: unknown, assets: Map<string, Asset>, chapter
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
     throw new Error(`Unknown schedule timezone ${zone}`);
+  }
+  if (Object.hasOwn(schedule, 'calendar')) {
+    if (zone !== 'Europe/Prague') throw new Error('The editable calendar requires the Europe/Prague timezone');
+    validateCalendar(schedule.calendar, assets);
   }
   for (const value of array(schedule.slots, 'schedule slots')) {
     const slot = object(value, 'slot', ['time', 'period', 'bedtime', 'fixed_image', 'weekdays']);

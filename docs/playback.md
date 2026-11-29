@@ -35,3 +35,22 @@ Edit the [synthetic manifest](../examples/synthetic-v1.json) to try different se
 | Frequency | Defaults to a 20% Easter egg draw when both egg and ordinary images qualify in the same automatic slot. A single available pool remains eligible. Within the chosen pool, use the mean of the visible personas’ less/normal/more weights and discount images shown in the past five display changes. Fixed slots and chapters bypass these preferences. |
 
 The manifest must explicitly set `approved` to the JSON boolean `true` for each eligible asset. Local availability is also a boolean. The journal stores the selection reason with every new history entry. Older journals retain their entries with an empty reason. The pilot covers selection and its journal. Snapshot delivery, real image files, device scheduling, panel refresh confirmation and physical controls are later integration work.
+
+## Editable calendar
+
+With `schedule.calendar`, the frame uses each date's override when present.
+Other dates use the weekday default or the weekend and Czech public holiday
+default, in Europe/Prague local time. The scheduler calculates Good Friday
+and Easter Monday locally and includes the fixed Czech holidays. [Czech holidays law](https://e-sbirka.gov.cz/eli/cz/sb/2000/245/2026-05-13)
+
+A calendar slot can pin a published image or use `auto`. At a legacy slot's
+time and weekday, `auto` reuses its period and bedtime setting. Otherwise the
+time selects morning before 12:00, day from 12:00, or evening from 18:00. Reveal,
+quiet hours, away periods and chapter progress follow the regular playback
+rules. Manifests without a calendar use the legacy slots directly.
+
+Activating an updated revision changes upcoming slots. The local journal
+retains the pictures already displayed and the Back and Current browsing
+position. A replay of an already processed slot stays a duplicate across
+restarts. The [snapshot rehearsal](../snapshot/README.md) covers publishing,
+interrupted sync, retry and local history lookup.

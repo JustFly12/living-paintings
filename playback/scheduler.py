@@ -6,7 +6,7 @@ import json
 import random
 import sqlite3
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -39,6 +39,25 @@ class Slot:
 
 
 @dataclass(frozen=True)
+class CalendarSlot:
+    time: str
+    image: str
+
+
+@dataclass(frozen=True)
+class Calendar:
+    weekday: tuple[CalendarSlot, ...]
+    holiday: tuple[CalendarSlot, ...]
+    overrides: dict[str, tuple[CalendarSlot, ...]]
+
+    def slots_on(self, day: date) -> tuple[CalendarSlot, ...]:
+        key = day.isoformat()
+        if key in self.overrides:
+            return self.overrides[key]
+        return self.holiday if day.weekday() >= 5 or is_czech_holiday(day) else self.weekday
+
+
+@dataclass(frozen=True)
 class Schedule:
     timezone: str
     slots: tuple[Slot, ...]
@@ -49,10 +68,49 @@ class Schedule:
     story_days: dict[int, str] = field(default_factory=dict)
     weather_chapter: str | None = None
     weather_max_age_hours: float = 6
+    calendar: Calendar | None = None
 
     @property
     def zone(self) -> ZoneInfo:
         return ZoneInfo(self.timezone)
+
+    def slot_at(self, local: datetime) -> Slot | None:
+        time = local.strftime("%H:%M")
+        legacy = next((slot for slot in self.slots
+                       if slot.time == time and local.weekday() in slot.weekdays), None)
+        if self.calendar is None:
+            return legacy
+        entry = next((slot for slot in self.calendar.slots_on(local.date()) if slot.time == time), None)
+        if entry is None:
+            return None
+        if entry.image == "auto" and legacy is not None:
+            return replace(legacy, fixed_image=None)
+        period = "morning" if local.hour < 12 else "day" if local.hour < 18 else "evening"
+        return Slot(time, period, fixed_image=None if entry.image == "auto" else entry.image)
+
+
+FIXED_CZECH_HOLIDAYS = {
+    (1, 1), (5, 1), (5, 8), (7, 5), (7, 6), (9, 28), (10, 28), (11, 17),
+    (12, 24), (12, 25), (12, 26),
+}
+
+
+def is_czech_holiday(day: date) -> bool:
+    if (day.month, day.day) in FIXED_CZECH_HOLIDAYS:
+        return True
+    # Meeus/Jones/Butcher Gregorian Easter calculation.
+    year = day.year
+    metonic = year % 19
+    century, within_century = divmod(year, 100)
+    century_leaps, century_remainder = divmod(century, 4)
+    moon_correction = (century - (century + 8) // 25 + 1) // 3
+    epact = (19 * metonic + century - century_leaps - moon_correction + 15) % 30
+    year_leaps, year_remainder = divmod(within_century, 4)
+    sunday_offset = (32 + 2 * century_remainder + 2 * year_leaps - epact - year_remainder) % 7
+    correction = (metonic + 11 * epact + 22 * sunday_offset) // 451
+    month, day_index = divmod(epact + sunday_offset - 7 * correction + 114, 31)
+    easter = date(year, month, day_index + 1)
+    return (day - easter).days in (-2, 1)
 
 
 @dataclass(frozen=True)
@@ -119,6 +177,17 @@ def parse_timestamp(value: str) -> datetime:
 def load_manifest(path: Path) -> Manifest:
     data = json.loads(path.read_text())
     settings = data["schedule"]
+    calendar = None
+    if "calendar" in settings:
+        if settings["timezone"] != "Europe/Prague":
+            raise ValueError("The editable calendar requires the Europe/Prague timezone")
+        entries = settings["calendar"]
+        calendar = Calendar(
+            tuple(CalendarSlot(**slot) for slot in entries["weekday"]),
+            tuple(CalendarSlot(**slot) for slot in entries["holiday"]),
+            {day: tuple(CalendarSlot(**slot) for slot in slots)
+             for day, slots in entries["overrides"].items()},
+        )
     schedule = Schedule(
         timezone=settings["timezone"],
         slots=tuple(Slot(**slot) for slot in settings["slots"]),
@@ -130,6 +199,7 @@ def load_manifest(path: Path) -> Manifest:
         story_days={int(day): chapter for day, chapter in settings.get("story_days", {}).items()},
         weather_chapter=settings.get("weather_chapter"),
         weather_max_age_hours=settings.get("weather_max_age_hours", 6),
+        calendar=calendar,
     )
     assets = tuple(Asset(**asset) for asset in data["assets"])
     manifest = Manifest(
@@ -322,8 +392,7 @@ class Journal:
         local = now.astimezone(schedule.zone).replace(second=0, microsecond=0)
         time = local.strftime("%H:%M")
         key = local.strftime("%Y-%m-%dT%H:%M")
-        slot = next((item for item in schedule.slots
-                     if item.time == time and local.weekday() in item.weekdays), None)
+        slot = schedule.slot_at(local)
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             state = self._state()
