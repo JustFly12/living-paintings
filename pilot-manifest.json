@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "description": "Private four-painting pilot intake. Personas belong to a painting, not a source revision.",
+  "paintings": [
+    {
+      "id": "LP01",
+      "name": "Forest Clearing",
+      "active_revision": "r1",
+      "personas": [
+        {
+          "id": "LP01:fern",
+          "name": "Fern",
+          "description": "Possible tiny reclining-looking figure; identity provisional."
+        }
+      ],
+      "variations_allowed": true,
+      "revisions": [
+        {
+          "id": "r1",
+          "source_filename": "IMG_5689.HEIC",
+          "original": {
+            "path": "private/originals/LP01-r1.HEIC",
+            "sha256": "6388823becec96bea705f8bdbc941f735ada0ad2f1c646f896b80dbd062b7701"
+          },
+          "reference": {
+            "path": "private/references/LP01-r1.png",
+            "sha256": "019121c636c1dedd5280afb65b18b2b83176a1bc676428433043800ac00b2545",
+            "corners_normalized": [
+              [
+                0.11259259259259259,
+                0.22555555555555556
+              ],
+              [
+                0.9422222222222222,
+                0.22444444444444445
+              ],
+              [
+                0.9259259259259259,
+                0.8466666666666667
+              ],
+              [
+                0.11407407407407408,
+                0.8355555555555556
+              ]
+            ]
+          },
+          "quality_notes": "Warm indoor light; photographed on a background. Canvas corners are approximate; daylight reshoot recommended."
+        }
+      ]
+    },
+    {
+      "id": "LP02",
+      "name": "Mermaid at Sunset",
+      "active_revision": "r1",
+      "personas": [
+        {
+          "id": "LP02:maris",
+          "name": "Maris",
+          "description": "Golden-haired mermaid holding a pink board-like form."
+        },
+        {
+          "id": "LP02:lime",
+          "name": "Lime",
+          "description": "Green striped fish."
+        },
+        {
+          "id": "LP02:amber",
+          "name": "Amber",
+          "description": "Orange striped fish."
+        }
+      ],
+      "variations_allowed": true,
+      "revisions": [
+        {
+          "id": "r1",
+          "source_filename": "IMG_5679 2.heic",
+          "original": {
+            "path": "private/originals/LP02-r1.heic",
+            "sha256": "21c05a1c3ad5014bd468f647fe74e626b8a22bcae50864acfb79ba05ca8313c4"
+          },
+          "reference": {
+            "path": "private/references/LP02-r1.png",
+            "sha256": "970252dd686a9db5a254a69766ef46b96c0172cba8b9e39cfc07f903f63a03a8",
+            "corners_normalized": [
+              [
+                0.08592592592592592,
+                0.11444444444444445
+              ],
+              [
+                0.8859259259259259,
+                0.11888888888888889
+              ],
+              [
+                0.8844444444444445,
+                0.9111111111111111
+              ],
+              [
+                0.10962962962962963,
+                0.9
+              ]
+            ]
+          },
+          "quality_notes": "Warm indoor light and slight perspective; canvas corners are approximate. Daylight reshoot recommended."
+        }
+      ]
+    },
+    {
+      "id": "LP03",
+      "name": "Outstretched Figure",
+      "active_revision": "r1",
+      "personas": [
+        {
+          "id": "LP03:vale",
+          "name": "Vale",
+          "description": "Dark-haired figure with outstretched arms."
+        }
+      ],
+      "variations_allowed": false,
+      "revisions": [
+        {
+          "id": "r1",
+          "source_filename": "IMG_5677.HEIC",
+          "original": {
+            "path": "private/originals/LP03-r1.HEIC",
+            "sha256": "9640242dd7bc7696650b91935e6bdc483ae3e16ae510623dca005356841c79ef"
+          },
+          "reference": {
+            "path": "private/references/LP03-r1.png",
+            "sha256": "9101015d079e801565dfcb91b7b802d41ead076bd79abdfc6fa7284112b9b837",
+            "corners_normalized": [
+              [
+                0.22,
+                0.2903703703703704
+              ],
+              [
+                0.7711111111111111,
+                0.28888888888888886
+              ],
+              [
+                0.8844444444444445,
+                0.8177777777777778
+              ],
+              [
+                0.12444444444444444,
+                0.8355555555555556
+              ]
+            ]
+          },
+          "quality_notes": "Strong reflections, uneven illumination and oblique view through glazing; frame and mat removed approximately. Original playback or fidelity checks only; reshoot needed before variations."
+        }
+      ]
+    },
+    {
+      "id": "LP04",
+      "name": "Card Table",
+      "active_revision": "r1",
+      "personas": [
+        {
+          "id": "LP04:dealer",
+          "name": "Dealer",
+          "description": "Cropped player at upper edge."
+        },
+        {
+          "id": "LP04:blue-sleeves",
+          "name": "Blue Sleeves",
+          "description": "Cropped player holding the cards."
+        }
+      ],
+      "variations_allowed": true,
+      "revisions": [
+        {
+          "id": "r1",
+          "source_filename": "IMG_5680 2.PNG",
+          "original": {
+            "path": "private/originals/LP04-r1.PNG",
+            "sha256": "ffff1a6aa3db43f23d47b1c5018d87b87a1ac7962fa65df62d29c69b42d7aa69"
+          },
+          "reference": {
+            "path": "private/references/LP04-r1.png",
+            "sha256": "b4dc177c2376ece362448f924582d4cab3efbe0d51e69f5cbc90f07096c40bea",
+            "corners_normalized": null
+          },
+          "quality_notes": "Supplied image already crops the composition. No excluded room visible; preserve its existing edges and painted card marks."
+        }
+      ]
+    }
+  ]
+}

@@ -33,7 +33,7 @@ Keep curator sessions, device credentials and provider keys outside snapshots. B
 
 ## Space budget for 200 paintings
 
-The four supplied photos total 15,565,886 bytes. At that mean size, 200 source photos need about 0.72 GiB. For planning, allow 5 MiB per corrected reference or generated master and 1 MiB per panel derivative. With one corrected reference, five approved variations and six derivatives per work, the library would occupy about 7.76 GiB including source photos. Two extra full copies of panel assets for published revisions would add 2.34 GiB. The estimate excludes rejected attempts, reshoots, image generation scratch space and backups. Measure all of these against the pilot before expanding.
+The four supplied photos total 15,565,886 bytes. At that mean size, 200 source photos need about 0.72 GiB. The four corrected PNG references total 41,479,909 bytes, implying about 1.93 GiB for 200. For planning, allow 5 MiB for each generated master and 1 MiB per panel derivative. With five approved variations and six derivatives per work, the library would occupy about 8.71 GiB including sources and references. Two extra full copies of panel assets for published revisions would add 2.34 GiB. The estimate excludes rejected attempts, reshoots, image generation scratch space and backups. Measure all of these against the pilot before expanding.
 
 ## Recovery rehearsal for the hosted design
 
