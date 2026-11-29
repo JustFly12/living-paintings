@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import {
@@ -15,6 +15,10 @@ import { hasPhotoPreview, photoBytes } from './media.ts';
 import { loadTimeline } from './timeline.ts';
 import { timelineImages } from './timeline-previews.ts';
 import { renderError, renderReview, renderTimeline, reviewUrl } from './views.ts';
+
+import { scheduleRoute } from './schedule-route.ts';
+import { loadSchedule, scheduleVersion, validDate } from './schedule-store.ts';
+import { prepareStudioLibrary } from '../snapshot/studio-library.mts';
 
 const { values } = parseArgs({ options: {
   catalog: { type: 'string' }, 'private-dir': { type: 'string' }, timeline: { type: 'string' },
@@ -30,9 +34,10 @@ if (!/^\d+$/.test(values.port) || port > 65535) throw new Error('Use a port betw
 
 const host = '127.0.0.1';
 let origin: string;
-const css = ['./studio.css', './intent.css', './timeline.css', './chapter.css']
+const css = ['./studio.css', './intent.css', './timeline.css', './chapter.css', './schedule.css']
   .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
 const navigation = stripTypeScriptTypes(readFileSync(new URL('./navigation.ts', import.meta.url), 'utf8'));
+const scheduleEditor = stripTypeScriptTypes(readFileSync(new URL('./schedule-editor.ts', import.meta.url), 'utf8'));
 const html = 'text/html; charset=utf-8';
 const plain = 'text/plain; charset=utf-8';
 const reviewLimit = 16_384;
@@ -151,11 +156,38 @@ async function saveStoryFeedback(request: IncomingMessage, response: ServerRespo
   response.end();
 }
 
+async function prepareSchedule(request: IncomingMessage, response: ServerResponse) {
+  const form = await readReviewForm(request, response);
+  if (!form) return;
+  const date = form.get('date') ?? '';
+  const calendar = loadSchedule(locations.privateDir);
+  const back = validDate(date) ? '/schedule?date=' + date : '/schedule';
+  if (!validDate(date) || form.get('version') !== scheduleVersion(calendar)) {
+    return send(response, 409, html, renderError('Schedule changed', 'Refresh the schedule before preparing the library.', 'schedule', back));
+  }
+  try {
+    const revision = basename(prepareStudioLibrary(locations, calendar));
+    response.writeHead(303, { Location: back + '&prepared=' + revision });
+    response.end();
+  } catch (error) {
+    console.error('Local library preparation failed:', error);
+    return send(response, 409, html, renderError('Library unavailable',
+      'Check that every scheduled picture is still eligible and its private file is available.', 'schedule', back));
+  }
+}
+
 async function serve(request: IncomingMessage, response: ServerResponse) {
   requestProtection(response);
   if (!sameLocalOrigin(request)) return send(response, 403, plain, 'Local access only');
   const url = new URL(request.url ?? '/', origin);
   if (url.origin !== origin) return send(response, 403, plain, 'Local access only');
+  if (url.pathname === '/schedule') return scheduleRoute(request, response, url, locations, origin);
+  if (url.pathname === '/schedule/publish') {
+    if (request.method === 'POST') return prepareSchedule(request, response);
+    response.setHeader('Allow', 'POST');
+    return send(response, 405, plain, 'Method not allowed');
+  }
+  if (url.pathname === '/schedule-editor.js' && request.method === 'GET') return send(response, 200, 'text/javascript; charset=utf-8', scheduleEditor);
   const candidateRoute = url.pathname.match(/^\/review\/([a-f0-9]{64})$/);
   const storyRoute = url.pathname === '/review/story';
   if (request.method === 'POST' && candidateRoute) return saveReview(request, response, candidateRoute[1]);

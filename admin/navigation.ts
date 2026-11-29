@@ -89,8 +89,8 @@ async function visit(url: URL, mode: 'link' | 'save' | 'pop', options?: RequestI
     if (!body || controller.signal.aborted) return;
     if (!response.ok && mode === 'save') {
       // Preserve the user's text; a stale decision needs fresh server state.
-      const reason = next.querySelector('main p')?.textContent ?? 'The feedback could not be saved.';
-      announce(reason + ' Your draft is still here. Refresh to see the current review.');
+      const reason = (next.querySelector('[role=alert]') ?? next.querySelector('main p'))?.textContent ?? 'The change could not be saved.';
+      announce(reason + ' Your changes are still here.');
       return;
     }
     rememberDrafts();
@@ -124,7 +124,7 @@ async function visit(url: URL, mode: 'link' | 'save' | 'pop', options?: RequestI
     focusWithoutScrolling(focus);
     window.scrollTo({left: target.x, top: target.y, behavior: 'instant'});
     if (mode === 'link' && dest.hash) showAnchor(dest.hash, true);
-    announce(mode === 'save' ? 'Saved.' : '', true);
+    announce(mode === 'save' ? url.pathname === '/schedule/publish' ? 'Private library prepared.' : 'Saved.' : '', true);
   } catch (error) {
     if (controller.signal.aborted) return;
     if (mode === 'pop') location.reload();
@@ -142,7 +142,7 @@ document.addEventListener('click', event => {
   const link = event.target.closest<HTMLAnchorElement>('a[href]');
   if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
   const url = new URL(link.href);
-  if (url.origin !== location.origin || !['/', '/timeline'].includes(url.pathname)) return;
+  if (url.origin !== location.origin || !['/', '/timeline', '/schedule'].includes(url.pathname)) return;
   event.preventDefault();
   if (saving) return;
   if (url.hash && sameView(url)) {
@@ -157,9 +157,17 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('submit', async event => {
   const form = event.target;
-  if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post') return;
+  if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+  if (event.submitter?.getAttribute('name') === 'draft') return;
   const url = formUrl(form);
-  if (url.origin !== location.origin || !url.pathname.startsWith('/review/')) return;
+  if (url.origin !== location.origin) return;
+  if (form.method.toLowerCase() === 'get' && url.pathname === '/schedule') {
+    event.preventDefault();
+    for (const [name, value] of new FormData(form)) url.searchParams.set(name, String(value));
+    if (!saving) void visit(url, 'link');
+    return;
+  }
+  if (form.method.toLowerCase() !== 'post' || (!url.pathname.startsWith('/review/') && !['/schedule', '/schedule/publish'].includes(url.pathname))) return;
   event.preventDefault();
   if (saving) return;
   saving = true;

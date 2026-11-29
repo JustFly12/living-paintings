@@ -10,13 +10,14 @@ export { reviewUrl } from './review-markup.ts';
 
 const encoded = (value: string) => encodeURIComponent(value);
 
-function page(title: string, current: 'review' | 'timeline', body: string) {
+export function page(title: string, current: 'review' | 'timeline' | 'schedule', body: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)} · Living Paintings</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/navigation.js"></script></head><body>
+  <title>${esc(title)} · Living Paintings</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/navigation.js"></script><script type="module" src="/schedule-editor.js"></script></head><body>
   <a href="#content" class="skip-link">Skip to content</a>
   <header class="masthead"><div class="masthead-inner">
     <a class="brand" href="/"><span aria-hidden="true" class="brand-mark"></span>Living Paintings</a>
     <nav aria-label="Studio"><a href="/"${current === 'review' ? ' aria-current="page"' : ''}>Artwork review</a>
+      <a href="/schedule"${current === 'schedule' ? ' aria-current="page"' : ''}>Schedule</a>
       <a href="/timeline"${current === 'timeline' ? ' aria-current="page"' : ''}>Playback timeline</a></nav>
     <span class="local"><span aria-hidden="true"></span>Private pilot</span>
   </div></header>
@@ -198,8 +199,8 @@ export function renderReview(locations: Locations, paintings: Painting[], candid
     </section></div>`);
 }
 
-export function renderError(title: string, message: string, section: 'review' | 'timeline' = 'review', back = section === 'review' ? '/' : '/timeline') {
-  return page(title, section, `<div class="empty-page"><h1>${esc(title)}</h1><p>${esc(message)}</p><a class="button primary" href="${esc(back)}">${section === 'review' ? 'Return to review' : 'Reload timeline'}</a></div>`);
+export function renderError(title: string, message: string, section: 'review' | 'timeline' | 'schedule' = 'review', back = section === 'review' ? '/' : section === 'schedule' ? '/schedule' : '/timeline') {
+  return page(title, section, `<div class="empty-page"><h1>${esc(title)}</h1><p>${esc(message)}</p><a class="button primary" href="${esc(back)}">${section === 'review' ? 'Return to review' : section === 'schedule' ? 'Return to schedule' : 'Reload timeline'}</a></div>`);
 }
 
 const outcomeLabels: Record<string, string> = { display: 'Displayed', hold: 'Held', back: 'Back', current: 'Current', duplicate: 'Replay skipped' };
