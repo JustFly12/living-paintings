@@ -1,0 +1,28 @@
+{
+  "review_label": "C3",
+  "title": "One seat for an olive",
+  "painting_id": "LP04",
+  "source_revision": "r1",
+  "primary_reference_sha256": "b4dc177c2376ece362448f924582d4cab3efbe0d51e69f5cbc90f07096c40bea",
+  "continuity_reference_master_sha256": null,
+  "generator": "OpenAI ImageGen (built-in)",
+  "model_version": null,
+  "prompt": "Use this exact original Card Table painting as the primary image to edit. Return one full-bleed portrait 3:4 painting, retaining the precise crop and figures at the edges, upper turquoise sleeves, blue-and-white and magenta-orange stripes, olive shapes, loose painted card markings, abbreviated anatomy and tooth of the canvas. Preserve the unpolished hand-painted style and the way the artist suggests fingers. No newly legible lettering, crisp anatomy, added text, border, collage, window or expansion of the space. Make another genuinely distinct moment inside this painting. Foggy autumn late morning, a paused round. Across from the fan of cards, one olive has a tiny unofficial hand of two face-down cards propped against it, a quiet visual joke. Muted plum tones play against the original teal; keep players and card marks abbreviated.",
+  "candidate_id": "aa92df2871caaf4ff1156464dfe48b9a41882417a542abe5f6974fb5257115f3",
+  "master_sha256": "e0faa3c6d77d01df52550d345b5b69be6c0c5c33a4c1d466a32a78d49d13ed7b",
+  "width": 1086,
+  "height": 1448,
+  "personas": [
+    "LP04:blue-sleeves",
+    "LP04:dealer"
+  ],
+  "context_tags": [
+    "autumn",
+    "fog",
+    "morning"
+  ],
+  "deliberate_easter_egg": true,
+  "chapter": null,
+  "position": null,
+  "decision_at_import": "pending"
+}
