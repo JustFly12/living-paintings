@@ -50,3 +50,11 @@ Curator approval controls eligibility of generated artwork for a frame library. 
 ## 2026-11-30 · Whole-story review
 
 The curator reviews all imported versions in story order, with retries and alternates grouped under their moment. Standalone bedtime has its own individual review. The local SQLite catalogue stores one editable story note per painting and chapter. Candidate decisions and playback eligibility remain independent of that note. GPT-6.2 Sol implemented and verified the TypeScript workflow with disposable artwork fixtures. [Whole-story review guide](../admin/README.md#review-a-whole-story)
+
+## 2026-11-30 · Curator decisions, intent and history
+
+**Use on frame** makes a generated image eligible when a published library reaches the frame and the schedule selects it. **Leave out** excludes the image. A saved review displays its decision and note together and requires **Edit decision** to reopen the form.
+
+The generation receipts supply the intended scene and any deliberate Easter egg. History uses the recorded image when identifiable. Events from the example week label an illustrative counterpart or original reference explicitly. Each day filter has its own URL. The studio serves the same HTML to direct links and in-place navigation, with browser history and private drafts scoped to the tab.
+
+GPT-6.2 Sol at medium effort handled individual decisions, intent and history previews. GPT-6.2 Sol at high effort handled story feedback and its independent write path.

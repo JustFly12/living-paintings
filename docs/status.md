@@ -25,7 +25,7 @@ The real scheduler displayed a synthetic original from the first revision. When 
 
 ## Work that can proceed during artwork review
 
-The curator decides which generated masters become eligible for the real frame. All nine were still pending on 30 November. [Open the local curator studio](../admin/README.md).
+The curator decides which generated masters become eligible for the real frame. The private studio shows the current decision for each of the nine images. [Open the local curator studio](../admin/README.md).
 
 A curator may already select a corrected original for a local snapshot independently of generated-image review. Engineers can use synthetic artwork to test publication, activation, outages, rollback and playback history. The [Pi preflight](../pi/README.md) is also ready for a bench run when hardware is available. Tested commands and the remaining transport work are listed in the [snapshot guide](../snapshot/README.md).
 

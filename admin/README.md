@@ -17,7 +17,7 @@ and stop the server with Ctrl+C. Node 22 may display a warning for built-in SQLi
    **Rejected** to filter that painting's review queue. Chapter candidates are
    grouped and sorted by their numeric moment. Independent variations and those
    tagged `bedtime`, `sleep` or `sleeping` have their own queue section.
-3. Compare the corrected reference and the generated master side-by-side. Switch
+3. Compare the corrected reference and the generated image side-by-side. Switch
    to **Source photograph** to see the intake photo. Select an image to view it
    in a separate tab. On macOS, the server uses `sips` for HEIC browser previews.
 4. Read **Image intent** for the intended scene, context, visible characters
@@ -44,7 +44,7 @@ avoid forwarding the port.
 
 ### Review a whole story
 
-Choose **Whole story** above the selected painting's decision filters. All
+Selecting Mermaid in the collection opens its three moments together when the current filter includes the story. Choose **Whole story** above the decision filters to return from an individual image. All
 imported moments appear in order, with each version's review status. Retries and
 alternates appear under their moment. Select any thumbnail to open its
 individual review. Standalone bedtime remains in the independent queue.
@@ -59,9 +59,9 @@ decision and note as recorded. If an edit conflicts, open the latest feedback.
 [Playback timeline](http://127.0.0.1:4177/timeline) displays the checked-in
 [seven-day simulation](../examples/seven-day-timeline.csv). It groups events by
 local day and labels reveal, pinned, automatic, story, bedtime, quiet and away
-slots. **Held** marks a slot where the existing image stays on display. Image
-names in this screen are synthetic playback examples. Timeline editing, hosted
-admin, snapshot publication and device sync are separate pilot work.
+slots. Pick a day to show its events, or choose **All days** for the full week. Select a thumbnail to open the image. Captions identify representative artwork and cases where only the original reference is available. **Held** marks a slot where the existing image stays on display.
+
+Within artwork review and within history, switching views updates the page in place. Browser Back and Forward restore earlier views. A draft survives switching between the reference and source photograph in the same tab.
 
 ## Verify with a separate catalogue
 
@@ -76,3 +76,5 @@ and verify review writes in a disposable SQLite catalogue. They also use live
 loopback requests to test access controls, stored decisions, the empty state and
 the timeline. Paths in a fixture manifest are relative to the manifest and must
 resolve into its designated private directory.
+
+With Playwright and Google Chrome installed, run the browser navigation regression from the project root with `node --test admin/tests/navigation.browser.mts`. It starts its own disposable studio.
