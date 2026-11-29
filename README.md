@@ -6,6 +6,7 @@ A private picture frame for a painter. It opens with her originals and can later
 
 - [Pilot plan and acceptance cases](2026-11-29-living-paintings.md)
 - [Design and workflow decisions](docs/decisions.md)
+- [Architecture, host discovery and storage budget](docs/architecture.md)
 - [Product vision and canonical generation prompt](../../Documents/ChatGPT/Live%20Art%202/Living_Paintings_Project_Vision.md)
 - [Idea ledger](../../Documents/ChatGPT/Live%20Art%202/IDEAS.md)
 - [Shared project summary](../knowledge-base/projects/living-paintings.md)

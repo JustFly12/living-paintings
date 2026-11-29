@@ -11,5 +11,20 @@ The creator selected `~/evg-repoz/living-paintings` as the implementation checko
 | Admin and host discovery | GPT-6 Luna, medium | Bounded inventory with concrete checks |
 | Artwork intake | GPT-6.1 Terra, medium | Inspect painted edges, reflections and composition during correction |
 | Offline selector and simulation | GPT-6.2 Sol, medium | Implement and test interacting rules, persistence and history |
+| Generated image intake and review CLI | GPT-6.2 Sol, low | Bounded local catalogue with retry and provenance checks |
 
 Select the model again when assigning a new unit. Image-generation model selection will depend on the curator's review of fidelity, sequence continuity, review effort and cost.
+
+## Planned assignments
+
+| Remaining work | Initial model choice | Evidence that would justify changing it |
+| --- | --- | --- |
+| Write LP02 chapter beats and LP04 review rubric | GPT-6 Luna | Escalate ambiguous cast continuity to Terra with the original |
+| Visually compare generated candidates and panel photos | GPT-6.1 Terra | Refer artistic approval and ambiguous source details to the curator |
+| Admin integration, publication and Pi sync | GPT-6.2 Sol, medium | Use GPT-6.2 Astra for review of authorization, atomic activation and recovery across components |
+| Panel driver and buttons | GPT-6.2 Sol, medium | Bench measurements and physical access are required to settle wiring and refresh behaviour |
+| Rehearsal evidence and handoff | GPT-6 Luna | Use Sol to diagnose repeatable failures and Terra for visual discrepancies |
+
+## 2026-11-29 · Local pilot and hosting target
+
+Use local files for intake and offline simulation while the earlier admin checkout is being located. Target one Hetzner origin when the private access route, authentication and backup destination are ready. See the [architecture record](architecture.md).
