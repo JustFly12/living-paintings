@@ -8,6 +8,7 @@
   "generator": "OpenAI ImageGen (built-in)",
   "model_version": null,
   "prompt": "Use this exact original Card Table painting as the primary image to edit. Return one full-bleed portrait 3:4 painting, retaining the precise crop and figures at the edges, upper turquoise sleeves, blue-and-white and magenta-orange stripes, olive shapes, loose painted card markings, abbreviated anatomy and tooth of the canvas. Preserve the unpolished hand-painted style and the way the artist suggests fingers. No newly legible lettering, crisp anatomy, added text, border, collage, window or expansion of the space. Make another genuinely distinct moment inside this painting. Foggy autumn late morning, a paused round. Across from the fan of cards, one olive has a tiny unofficial hand of two face-down cards propped against it, a quiet visual joke. Muted plum tones play against the original teal; keep players and card marks abbreviated.",
+  "editorial_intent": "The game pauses on a foggy autumn morning. Muted plum light meets the original teal, and a tiny extra hand across the table rewards a second look.",
   "candidate_id": "aa92df2871caaf4ff1156464dfe48b9a41882417a542abe5f6974fb5257115f3",
   "master_sha256": "e0faa3c6d77d01df52550d345b5b69be6c0c5c33a4c1d466a32a78d49d13ed7b",
   "width": 1086,
@@ -22,6 +23,7 @@
     "morning"
   ],
   "deliberate_easter_egg": true,
+  "easter_egg_detail": "An olive has been dealt two tiny face-down cards, as if it were another player.",
   "chapter": null,
   "position": null,
   "decision_at_import": "pending"

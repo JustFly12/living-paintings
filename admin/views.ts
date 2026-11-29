@@ -96,33 +96,75 @@ function candidateQueue(painting: Painting, filter: Filter, candidates: Candidat
   return `<section class="queue"><h3>Review queue</h3>${storyRows}${independentRows}</section>`;
 }
 
+const contextFields = [
+  ['Season', ['winter', 'spring', 'summer', 'autumn', 'fall']],
+  ['Time of day', ['dawn', 'morning', 'midday', 'afternoon', 'evening', 'sunset', 'dusk', 'night']],
+  ['Weather', ['clear', 'rain', 'wind', 'fog', 'foggy', 'cloudy', 'snow', 'storm', 'after-storm']],
+] as const;
+
 function metadata(painting: Painting, candidate: Candidate, revision: Revision | undefined) {
   const personas = candidate.personas.map((id) => painting.personas.find((persona) => persona.id === id)?.name ?? id);
-  return `<dl class="metadata">
-    <div><dt>Source revision</dt><dd>${esc(candidate.source_revision)}${revision && candidate.source_revision !== painting.active_revision ? ' (archived)' : ''}</dd></div>
-    <div><dt>Model</dt><dd>${esc(candidate.model)}</dd></div>
-    <div><dt>Prompt</dt><dd>${esc(candidate.prompt_version)}</dd></div>
-    <div><dt>Personas</dt><dd>${esc(personas.join(', ') || 'None')}</dd></div>
-    <div><dt>Context</dt><dd>${esc(candidate.context_tags.join(' · ') || 'None')}</dd></div>
-    <div><dt>Easter egg</dt><dd>${candidate.easter_egg ? 'Present' : 'None'}</dd></div>
-    ${candidate.retry_of ? `<div><dt>Retry of</dt><dd><a href="${esc(reviewUrl(painting.id, 'all', candidate.retry_of))}"><code>${esc(candidate.retry_of.slice(0, 12))}</code></a></dd></div>` : ''}
-  </dl>`;
+  const tags = new Set(candidate.context_tags);
+  const context = contextFields.map(([label, values]) => {
+    const matches = values.filter((value) => tags.delete(value));
+    return `<div><dt>${label}</dt><dd>${matches.map(titleCase).join(', ') || 'Unspecified'}</dd></div>`;
+  }).join('');
+  return `<section class="review-intent" aria-labelledby="intent-title">
+    <h4 id="intent-title">Image intent</h4>
+    <p>${esc(candidate.reviewIntent ?? 'No editorial description was recorded for this image.')}</p>
+    <dl class="metadata">
+      ${context}
+      <div><dt>Characters shown</dt><dd>${esc(personas.join(', ') || 'None recorded')}</dd></div>
+      ${tags.size ? `<div><dt>Playback tags</dt><dd>${esc([...tags].map(titleCase).join(', '))}</dd></div>` : ''}
+      <div class="intent-egg"><dt>Easter egg</dt><dd>${esc(candidate.easterEggDetail ?? (candidate.easter_egg ? 'Marked as a deliberate hidden detail.' : 'None marked'))}</dd></div>
+    </dl>
+    <details class="review-provenance"><summary>Generation details</summary>
+      <dl class="metadata">
+        <div><dt>Source revision</dt><dd>${esc(candidate.source_revision)}${revision && candidate.source_revision !== painting.active_revision ? ' (archived)' : ''}</dd></div>
+        <div><dt>Model</dt><dd>${esc(candidate.model)}</dd></div>
+        <div><dt>Prompt</dt><dd>${esc(candidate.prompt_version)}</dd></div>
+        ${candidate.retry_of ? `<div><dt>Retry of</dt><dd><a href="${esc(reviewUrl(painting.id, 'all', candidate.retry_of))}"><code>${esc(candidate.retry_of.slice(0, 12))}</code></a></dd></div>` : ''}
+      </dl>
+    </details>
+  </section>`;
 }
 
 function decisionForm(candidate: Candidate, approvalAllowed: boolean) {
   return `<form class="decision-form" action="/review/${encoded(candidate.id)}" method="post">
     <input type="hidden" name="version" value="${reviewVersion(candidate)}">
+    <p class="decision-help" id="decision-help"><strong>Use on frame</strong> makes this image eligible for future playback. <strong>Leave out</strong> excludes it. The frame changes according to its schedule.</p>
     <label for="note">Curator note <span>Optional</span></label>
     <textarea id="note" name="note" rows="3" maxlength="1200" placeholder="What works, or what should change in a retry?">${esc(candidate.review_note ?? '')}</textarea>
-    <div class="decision-actions"><button class="button primary" type="submit" name="action" value="approve"${approvalAllowed ? '' : ' disabled'}>Approve master</button>
-    <button class="button secondary" type="submit" name="action" value="reject">Reject master</button></div>
-    ${approvalAllowed ? '' : '<p class="availability-note">Approval requires both the matching corrected reference and the master.</p>'}
+    <div class="decision-actions" role="group" aria-describedby="decision-help" aria-label="Playback decision"><button class="button primary" type="submit" name="action" value="approve"${approvalAllowed ? '' : ' disabled'}>Use on frame</button>
+    <button class="button secondary" type="submit" name="action" value="reject">Leave out</button></div>
+    ${approvalAllowed ? '' : '<p class="availability-note">Both the matching reference and the generated image must be available to use this image on the frame.</p>'}
   </form>`;
+}
+
+function reviewDecision(candidate: Candidate, approvalAllowed: boolean, saved: boolean, nextPainting: string | undefined) {
+  if (candidate.decision === 'pending') {
+    return `<section class="review-decision" id="review-decision" aria-labelledby="review-decision-title">
+      <h4 id="review-decision-title">Decide whether to use this image</h4>
+      ${decisionForm(candidate, approvalAllowed)}
+    </section>`;
+  }
+  const approved = candidate.decision === 'approved';
+  return `<section class="review-decision" id="review-decision" aria-labelledby="review-decision-title">
+    <h4 id="review-decision-title">${approved ? 'Eligible for playback' : 'Left out of playback'}</h4>
+    ${saved ? '<p class="saved" role="status">Decision saved.</p>' : ''}
+    <p class="decision-help">${approved ? 'The frame can use this image after it receives the updated library, when the schedule selects it.' : 'The frame skips this image once it receives the updated library.'}</p>
+    <dl class="decision-note"><dt>Saved curator note</dt><dd class="saved-note">${esc(candidate.review_note ?? 'No note saved.')}</dd></dl>
+    ${nextPainting ? `<a class="button primary next-pending" href="${esc(reviewUrl(nextPainting, 'pending'))}#selected-painting">Next pending image</a>` : '<p class="decision-help">All images have been reviewed.</p>'}
+    <details class="decision-editor"><summary>Edit decision</summary>${decisionForm(candidate, approvalAllowed)}</details>
+  </section>`;
 }
 
 export function renderReview(locations: Locations, paintings: Painting[], candidates: Candidate[], painting: Painting,
   filter: Filter, candidate: Candidate | undefined, source: SourceKind, saved: boolean) {
   const workCandidates = candidates.filter((item) => item.painting_id === painting.id);
+  const pendingPaintings = new Set(candidates.filter((item) => item.decision === 'pending').map((item) => item.painting_id));
+  const nextPainting = pendingPaintings.has(painting.id) ? painting.id
+    : paintings.find((item) => item.variations_allowed && pendingPaintings.has(item.id))?.id;
   const filtered = filter === 'all' ? workCandidates : workCandidates.filter((item) => item.decision === filter);
   const revisionId = candidate?.source_revision ?? painting.active_revision;
   const revision = painting.revisions.find((item) => item.id === revisionId);
@@ -144,8 +186,7 @@ export function renderReview(locations: Locations, paintings: Painting[], candid
   const selectedReview = candidate ? `<div class="workbench"><div class="art-top">${tabs}<span>Source ${esc(revisionId)}</span></div>
     <div class="comparison">${sourcePanel}${artworkPanel('Generated master', master ? `/media/master/${encoded(candidate.id)}` : undefined, `Generated master for ${painting.name}`)}</div>
     <section class="detail" aria-labelledby="decision-title"><div class="detail-title"><div><h3 id="decision-title">${candidate.reviewTitle ? esc(candidate.reviewTitle) : candidate.chapter ? `${esc(titleCase(candidate.chapter))} · Moment ${candidate.position}` : candidateKind(candidate)}</h3></div>${status(candidate)}</div>
-    ${saved ? `<div class="saved" role="status">Decision saved.</div>` : ''}
-    <div class="detail-grid">${metadata(painting, candidate, revision)}${painting.variations_allowed ? decisionForm(candidate, Boolean(reference && master)) : '<p class="availability-note">This painting is restricted to originals.</p>'}</div>
+    <div class="detail-grid">${metadata(painting, candidate, revision)}${painting.variations_allowed ? reviewDecision(candidate, Boolean(reference && master), saved, nextPainting) : '<p class="availability-note">This painting is restricted to originals.</p>'}</div>
     </section></div>` : `<div class="workbench"><div class="art-top">${tabs}<span>Source ${esc(revisionId)}</span></div>
     <div class="comparison ${painting.variations_allowed ? '' : 'single'}">${sourcePanel}${painting.variations_allowed ? `<section class="empty-pane"><span aria-hidden="true" class="placeholder-mark"></span><h3>${esc(emptyTitle)}</h3><p>${esc(emptyBody)}</p></section>` : ''}</div>
     ${revision?.quality_notes ? `<section class="source-notes"><h3>Source notes</h3><p>${esc(revision.quality_notes)}</p></section>` : ''}</div>`;

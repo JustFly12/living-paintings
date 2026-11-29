@@ -8,6 +8,7 @@
   "generator": "OpenAI ImageGen (built-in)",
   "model_version": null,
   "prompt": "Use this exact original Card Table painting as the primary image to edit. Return one full-bleed portrait 3:4 painting, retaining the precise crop and figures at the edges, upper turquoise sleeves, blue-and-white and magenta-orange stripes, olive shapes, loose painted card markings, abbreviated anatomy and tooth of the canvas. Preserve the unpolished hand-painted style and the way the artist suggests fingers. No newly legible lettering, crisp anatomy, added text, border, collage, window or expansion of the space. Make another genuinely distinct moment inside this painting. Early spring, cool rainy breakfast light. An off-center small pale blue coffee cup, nearly empty, has left a ring at the far left edge. A single card has just been laid crosswise near the center; preserve the hands.",
+  "editorial_intent": "On a cool, rainy spring morning, the game has just begun. A nearly empty blue coffee cup leaves a ring at the edge as one card lands crosswise near the center.",
   "candidate_id": "77a93257e23a5bf6c4a74ac2a8e071cd258d0f218239218bdaed6945272f51d4",
   "master_sha256": "b9fbe260afc43288953eb528ebdfb6d38c011e6b04c8a6335013139165ae51d4",
   "width": 1086,

@@ -38,6 +38,8 @@ export type Candidate = {
   decision: Decision;
   review_note: string | null;
   reviewTitle?: string;
+  reviewIntent?: string;
+  easterEggDetail?: string;
 };
 
 export function loadPaintings(catalog: string): Painting[] {
@@ -69,13 +71,19 @@ function openReviews(privateDir: string, readOnly: boolean): DatabaseSync | unde
   return db;
 }
 
-function receiptTitle(candidate: Candidate): string | undefined {
+function receiptDetails(candidate: Candidate): Pick<Candidate, 'reviewTitle' | 'reviewIntent' | 'easterEggDetail'> | undefined {
   const match = /^docs\/generation\/(\d{4}-\d{2}-\d{2})\/([A-Z]+[0-9]+)\.json$/.exec(candidate.prompt_version);
   if (!match) return;
   try {
     const receipt = JSON.parse(readFileSync(new URL(`../docs/generation/${match[1]}/${match[2]}.json`, import.meta.url), 'utf8'));
-    if (receipt.candidate_id === candidate.id && receipt.review_label === match[2] && typeof receipt.title === 'string') {
-      return `${match[2]} · ${receipt.title}`;
+    if (receipt.candidate_id === candidate.id && receipt.review_label === match[2]
+      && receipt.master_sha256 === candidate.master_sha256 && typeof receipt.title === 'string') {
+      return {
+        reviewTitle: `${match[2]} · ${receipt.title}`,
+        reviewIntent: typeof receipt.editorial_intent === 'string' ? receipt.editorial_intent : undefined,
+        easterEggDetail: candidate.easter_egg && receipt.deliberate_easter_egg && typeof receipt.easter_egg_detail === 'string'
+          ? receipt.easter_egg_detail : undefined,
+      };
     }
   } catch {
     // Imported candidates can still be reviewed without a matching local receipt.
@@ -89,7 +97,7 @@ export function loadCandidates(privateDir: string): Candidate[] {
     const rows = db.prepare('SELECT id, metadata, decision, review_note FROM candidates ORDER BY rowid').all();
     return rows.map(({ id, metadata, decision, review_note }) => {
       const candidate = { ...JSON.parse(String(metadata)), id, decision, review_note };
-      return { ...candidate, reviewTitle: receiptTitle(candidate) };
+      return { ...candidate, ...receiptDetails(candidate) };
     });
   } finally {
     db.close();

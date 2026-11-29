@@ -8,6 +8,7 @@
   "generator": "OpenAI ImageGen (built-in)",
   "model_version": null,
   "prompt": "Use this exact original Card Table painting as the primary image to edit. Return one full-bleed portrait 3:4 painting, retaining the precise crop and figures at the edges, upper turquoise sleeves, blue-and-white and magenta-orange stripes, olive shapes, loose painted card markings, abbreviated anatomy and tooth of the canvas. Preserve the unpolished hand-painted style and the way the artist suggests fingers. No newly legible lettering, crisp anatomy, added text, border, collage, window or expansion of the space. Make another genuinely distinct moment inside this painting. Mild late-summer night after a thunderstorm. The lower player still holds their fan while the upper player has finished a turn; the center cards rest in a new loose arc. A bitten crescent of melon enters the extreme right edge on the existing orange dish. Indigo shadows and a narrow pool of warm light, hand-painted not cinematic.",
+  "editorial_intent": "After a late-summer thunderstorm, the upper player finishes a turn while the lower player still holds their cards. A narrow pool of warm light falls on the loose arc of cards, with a crescent of melon at the edge.",
   "candidate_id": "e67a6136647de9c7f376dc2abbf3502168641281389ee3c135d1f37bceeca968",
   "master_sha256": "4a7e872bf701377f35600f5922102297d61753e116c722818e5928da5bc4c40b",
   "width": 1086,

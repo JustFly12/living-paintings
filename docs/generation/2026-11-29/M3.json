@@ -8,6 +8,7 @@
   "generator": "OpenAI ImageGen (built-in)",
   "model_version": null,
   "prompt": "Follow the corrected mermaid painting provided as the primary source. Render a single full-bleed portrait with the source's 3:4 proportions. Preserve the original sunset's huge golden and pink petals, horizon height, irregular scalloped brushstrokes, slanted hot-pink surfboard, mermaid seen from behind with long golden hair, mint tail and paddle-shaped fins, little red starfish below and the painted purple wave marks. Maintain actual brush sizes, childlike shapes and the source's rough edges and luminous palette. No caption, extra scenery, text, borders, added people or photorealism. Keep almost all the scene fixed so that the narrative movement is the fish. Moment three. Lime reappears low in the water, immediately BESIDE Amber near the bottom center. Paint Lime at its original small scale in the original green stripe pattern with a brushstroke of water between the two fish. Both fish are fully visible as distinct simple silhouettes. Maris and the board remain fixed. No third fish. Image 2 is the preceding chapter moment for pose, placement and continuity. The original painting remains the primary reference.",
+  "editorial_intent": "Lime reappears low in the water beside Amber. A small gap lets you read both fish separately as Maris and the board stay in place.",
   "candidate_id": "096709cae468d3cc73a6ecd3af3505efb2c135ad1d26aed9e0c385ae0e880459",
   "master_sha256": "5345972ac925c2252be76c9b28f17ef42cde076a53ee355648780912bd7cffed",
   "width": 1086,

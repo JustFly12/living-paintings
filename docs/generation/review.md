@@ -22,6 +22,6 @@ Five independent Card Table variations, three ordered Mermaid chapter moments an
 
 ## Provenance and recovery
 
-OpenAI ImageGen produced each master from the corrected r1 source. The built-in tool did not expose its underlying model version. M2 and M3 also used the preceding generated frame for continuity. Context tags describe the intended editorial slot. Each receipt records the exact prompt, source and master hashes, visible persona IDs and decision at import. [Artwork review guide](../../admin/README.md)
+OpenAI ImageGen produced each master from the corrected r1 source. The built-in tool did not expose its underlying model version. M2 and M3 also used the preceding generated frame for continuity. Context tags describe the intended editorial slot. The curator studio uses a short intent summary from each matching receipt. C3 records the sole deliberately planned Easter egg, an olive dealt two tiny cards. Each receipt records the exact prompt, source and master hashes, visible persona IDs and decision at import. [Artwork review guide](../../admin/README.md)
 
 Back up the ignored private master files and SQLite review database together. A commit records the generation evidence. The original master bytes and subsequent decisions live in private storage. The two contact sheets are in `private/review/2026-11-29/`.

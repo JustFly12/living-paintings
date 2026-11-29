@@ -8,6 +8,7 @@
   "generator": "OpenAI ImageGen (built-in)",
   "model_version": null,
   "prompt": "Use this exact original Card Table painting as the primary image to edit. Return one full-bleed portrait 3:4 painting, retaining the precise crop and figures at the edges, upper turquoise sleeves, blue-and-white and magenta-orange stripes, olive shapes, loose painted card markings, abbreviated anatomy and tooth of the canvas. Preserve the unpolished hand-painted style and the way the artist suggests fingers. No newly legible lettering, crisp anatomy, added text, border, collage, window or expansion of the space. Make another genuinely distinct moment inside this painting. Hot windy summer afternoon. A gust has lifted the near corner of one face-down card and shifted two olives toward the striped cloth. A warm sun patch cuts across the existing diagonal stripes; keep the composition recognizable.",
+  "editorial_intent": "On a hot, windy summer afternoon, a gust lifts the corner of a face-down card and nudges two olives. A patch of sunlight crosses the striped tablecloth.",
   "candidate_id": "00843bb7a560a103cf4eec885ecd9a74069424f351857eb47dc5ec2192e64cbb",
   "master_sha256": "48b9ac797a7f4343fdc21cb8102d06f7ee899f80e867c8715f3666451df592f9",
   "width": 1086,

@@ -27,7 +27,8 @@ if (!/^\d+$/.test(values.port) || port > 65535) throw new Error('Use a port betw
 
 const host = '127.0.0.1';
 let origin: string;
-const css = readFileSync(new URL('./studio.css', import.meta.url));
+const css = ['./studio.css', './intent.css']
+  .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
 const navigation = stripTypeScriptTypes(readFileSync(new URL('./navigation.ts', import.meta.url), 'utf8'));
 const html = 'text/html; charset=utf-8';
 const plain = 'text/plain; charset=utf-8';
@@ -103,7 +104,7 @@ async function saveReview(request: IncomingMessage, response: ServerResponse, id
   if (form.get('version') !== reviewVersion(candidate) || !writeDecision(locations.privateDir, candidate, decision, note)) {
     return send(response, 409, html, renderError('Decision changed', 'Open the current candidate before recording another decision.', 'review', reviewLink));
   }
-  response.writeHead(303, { Location: reviewUrl(painting.id, decision, candidate.id, undefined, decision) });
+  response.writeHead(303, { Location: `${reviewUrl(painting.id, decision, candidate.id, undefined, decision)}#review-decision` });
   response.end();
 }
 

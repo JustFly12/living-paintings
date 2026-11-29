@@ -108,6 +108,9 @@ test('renders actual candidates, ascending chapter moments, and independent bedt
 
 test('records explicit decisions and notes in the preparation CLI and rejects stale reviews', async () => {
   const pending = await page(`/?candidate=${second}`);
+  assert.match(pending, />Use on frame<\/button>/);
+  assert.match(pending, />Leave out<\/button>/);
+  assert.match(pending, /eligible for future playback/i);
   const version = pending.match(/name="version" value="([a-f0-9]{64})"/)?.[1];
   assert.ok(version);
   assert.equal((await review(second, version, 'approve', 'blocked', 'https://example.invalid')).status, 403);
@@ -117,7 +120,17 @@ test('records explicit decisions and notes in the preparation CLI and rejects st
   assert.match(approved.headers.get('location') ?? '', /decision=approved/);
   assert.equal(preparation('inspect', second).decision, 'approved');
   assert.equal(preparation('inspect', second).review_note, 'Keep <Lime> & Amber');
-  assert.match(await page(`/?decision=approved&candidate=${second}`), /Keep &lt;Lime&gt; &amp; Amber/);
+  const completed = await page(approved.headers.get('location')!);
+  assert.match(completed, /role="status">Decision saved/);
+  assert.match(completed, /Eligible for playback/);
+  assert.match(completed, /class="saved-note">Keep &lt;Lime&gt; &amp; Amber<\/dd>/);
+  assert.match(completed, /decision=pending[^"]*#selected-painting">Next pending image/);
+  const editor = completed.match(/<details class="decision-editor">([\s\S]+?)<\/details>/)?.[1];
+  assert.ok(editor);
+  assert.match(editor, /Edit decision/);
+  assert.match(editor, /<textarea[^>]*>Keep &lt;Lime&gt; &amp; Amber<\/textarea>/);
+  assert.doesNotMatch(completed.replace(editor, ''), /name="action"|<textarea/);
+  assert.match(await page(`/?decision=approved&candidate=${second}`), /class="saved-note"/);
   assert.doesNotMatch(await page('/?painting=LP02&decision=pending'), /Moment 2\b/);
   assert.equal((await review(second, version, 'reject', 'stale')).status, 409);
   assert.equal(preparation('inspect', second).decision, 'approved');
@@ -126,7 +139,9 @@ test('records explicit decisions and notes in the preparation CLI and rejects st
   assert.ok(bedtimeVersion);
   assert.equal((await review(sleeping, bedtimeVersion, 'reject', 'Too dark')).status, 303);
   assert.equal(preparation('inspect', sleeping).decision, 'rejected');
-  assert.match(await page(`/?decision=rejected&candidate=${sleeping}`), /Too dark/);
+  const excluded = await page(`/?decision=rejected&candidate=${sleeping}`);
+  assert.match(excluded, /Left out of playback/);
+  assert.match(excluded, /class="saved-note">Too dark<\/dd>/);
 });
 
 test('serves allowlisted media and omits cross-origin and escaped files', async () => {

@@ -20,9 +20,14 @@ and stop the server with Ctrl+C. Node 22 may display a warning for built-in SQLi
 3. Compare the corrected reference and the generated master side-by-side. Switch
    to **Source photograph** to see the intake photo. Select an image to view it
    in a separate tab. On macOS, the server uses `sips` for HEIC browser previews.
-4. Enter an optional curator note and select **Approve master** or **Reject
-   master**. Verify the saved status and note in the browser or with
-   `python3 -m preparation inspect CANDIDATE_ID`.
+4. Read **Image intent** for the intended scene, context, visible characters
+   and deliberate Easter egg details when recorded. Open **Generation details**
+   to see the source revision, model and prompt reference.
+5. Enter an optional curator note and select **Use on frame** or **Leave out**.
+   Use on frame makes the image eligible once the frame receives the updated
+   library and its schedule selects it. Leave out excludes it from the next
+   library. The saved decision and note appear as read-only text. Choose
+   **Edit decision** to change them or **Next pending image** to continue.
 
 The app uses `pilot-manifest.json`, the ignored `private/` art tree and the same
 `private/preparation/review.sqlite3` as the CLI. An empty catalogue read does
