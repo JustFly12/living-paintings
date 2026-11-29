@@ -72,3 +72,7 @@ A date-specific schedule takes precedence over its default. An empty day intenti
 GPT-6.2 Sol at medium effort implemented calendar classification and transactional storage. GPT-6.2 Sol at high effort implemented the editor and offline playback compatibility in parallel. The coordinator integrated private library preparation, browser navigation and end-to-end verification.
 
 The studio recovery tool uses Node’s SQLite backup API for curator state and verifies the catalogue and prepared asset hashes before restoring into a fresh directory. GPT-6.2 Sol at high effort implemented and tested recovery. The coordinator rehearsed it locally against the reviewed library. [Recovery guide](../admin/recovery.md)
+
+## 2026-11-30 · Choosing a slot time
+
+Use hour and minute menus with one-minute precision in each schedule editor. Suggest one hour after the latest time currently in the draft, wrapping at midnight and advancing to an unused minute if needed. An empty day starts at 08:00. GPT-6.2 Sol at medium effort implemented the controls and suggestion logic.
