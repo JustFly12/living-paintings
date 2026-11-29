@@ -1,0 +1,28 @@
+{
+  "review_label": "M1",
+  "title": "The approach",
+  "painting_id": "LP02",
+  "source_revision": "r1",
+  "primary_reference_sha256": "970252dd686a9db5a254a69766ef46b96c0172cba8b9e39cfc07f903f63a03a8",
+  "continuity_reference_master_sha256": null,
+  "generator": "OpenAI ImageGen (built-in)",
+  "model_version": null,
+  "prompt": "Follow the corrected mermaid painting provided as the primary source. Render a single full-bleed portrait with the source's 3:4 proportions. Preserve the original sunset's huge golden and pink petals, horizon height, irregular scalloped brushstrokes, slanted hot-pink surfboard, mermaid seen from behind with long golden hair, mint tail and paddle-shaped fins, little red starfish below and the painted purple wave marks. Maintain actual brush sizes, childlike shapes and the source's rough edges and luminous palette. No caption, extra scenery, text, borders, added people or photorealism. Keep almost all the scene fixed so that the narrative movement is the fish. Moment one. Move the existing lime-green striped fish out of the far right and place it directly to the right of the pink board, within one fish-length of its pointed end. Lime faces left toward the board. The small dark orange-striped Amber fish stays below, in its original spot. Maris holds her original pose. Exactly two fish.",
+  "candidate_id": "b78bcefab1ff9e3b047f831404b7c7bca9f8a9e3cb4a62ecc7cd599910077eaf",
+  "master_sha256": "df0a4ec2a07f91386bc19c2133a7550790388ca059ce78fa96bef207acff397a",
+  "width": 1085,
+  "height": 1449,
+  "personas": [
+    "LP02:amber",
+    "LP02:lime",
+    "LP02:maris"
+  ],
+  "context_tags": [
+    "chapter",
+    "sunset"
+  ],
+  "deliberate_easter_egg": false,
+  "chapter": "under-the-board",
+  "position": 1,
+  "decision_at_import": "pending"
+}
