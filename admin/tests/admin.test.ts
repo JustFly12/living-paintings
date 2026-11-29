@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { mkdir, mkdtemp, writeFile, rm, symlink, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { get } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const adminDir = fileURLToPath(new URL('../', import.meta.url));
+const repo = process.env.LP_ADMIN_TEST_REPO ?? fileURLToPath(new URL('../../', import.meta.url));
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l+0AAAAASUVORK5CYII=', 'base64');
+const servers: ChildProcess[] = [];
+let root: string;
+let catalog: string;
+let privateDir: string;
+let origin: string;
+let second: string;
+let tenth: string;
+let sleeping: string;
+
+function preparation(...args: string[]) {
+  return JSON.parse(execFileSync('python3', ['-m', 'preparation', '--catalog', catalog, '--private-dir', privateDir, ...args], {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
+  }));
+}
+
+function launch(assetRoot = privateDir): Promise<string> {
+  const child = spawn(process.execPath, ['server.ts', '--catalog', catalog, '--private-dir', assetRoot, '--timeline', join(repo, 'examples', 'seven-day-timeline.csv'), '--port', '0'], { cwd: adminDir });
+  servers.push(child);
+  return new Promise((resolve, reject) => {
+    let output = '';
+    child.stdout?.on('data', (chunk: Buffer) => {
+      const match = String(chunk).match(/http:\/\/127\.0\.0\.1:\d+/);
+      if (match) resolve(match[0]);
+    });
+    child.stderr?.on('data', (chunk: Buffer) => { output += String(chunk); });
+    child.once('error', reject);
+    child.once('exit', (code) => reject(new Error(`Admin launch exited (${code}): ${output}`)));
+  });
+}
+
+before(async () => {
+  root = await mkdtemp(join(tmpdir(), 'lp-admin-test-'));
+  catalog = join(root, 'pilot-manifest.json');
+  privateDir = join(root, 'private');
+  await mkdir(privateDir);
+  const inside = join(privateDir, 'source.png');
+  const outside = join(root, 'secret.png');
+  await writeFile(inside, png);
+  await writeFile(outside, 'other private data');
+  await symlink(outside, join(privateDir, 'escaped.png'));
+  const digest = createHash('sha256').update(png).digest('hex');
+  const asset = { path: 'private/source.png', sha256: digest };
+  const artwork = (id: string, name: string, allow: boolean, reference = asset) => ({
+    id, name, active_revision: 'r1', variations_allowed: allow,
+    personas: [{ id: `${id}:one`, name: 'Persona One', description: 'One fixture persona' }],
+    revisions: [{ id: 'r1', original: asset, reference, quality_notes: 'Fixture light' }],
+  });
+  await writeFile(catalog, JSON.stringify({ schema_version: 1, paintings: [
+    artwork('LP02', 'Mermaid at Sunset', true),
+    artwork('LP03', 'Original Only', false),
+    artwork('LP04', 'Escaped Source', true, { ...asset, path: 'private/escaped.png' }),
+  ] }));
+  const args = ['import', inside, '--painting', 'LP02', '--revision', 'r1', '--model', 'fixture-model', '--prompt-version', 'fixture-v1', '--persona', 'LP02:one'];
+  tenth = preparation(...args, '--chapter', 'under-the-board', '--position', '10').id;
+  second = preparation(...args, '--chapter', 'under-the-board', '--position', '2').id;
+  sleeping = preparation(...args, '--tag', 'bedtime').id;
+  origin = await launch();
+});
+
+after(async () => {
+  await Promise.all(servers.map((child) => child.exitCode === null && child.signalCode === null
+    ? new Promise<void>((resolve) => { child.once('exit', () => resolve()); child.kill(); })
+    : undefined));
+  if (root) await rm(root, { recursive: true, force: true });
+});
+
+async function page(path: string) {
+  const response = await fetch(origin + path);
+  assert.equal(response.status, 200);
+  return response.text();
+}
+
+function review(id: string, version: string, action: string, note: string, requestOrigin = origin) {
+  return fetch(`${origin}/review/${id}`, {
+    method: 'POST', redirect: 'manual', headers: { Origin: requestOrigin },
+    body: new URLSearchParams({ version, action, note }),
+  });
+}
+
+test('renders actual candidates, ascending chapter moments, and independent bedtime', async () => {
+  const html = await page('/?painting=LP02&decision=pending');
+  assert.match(html, /Mermaid at Sunset/);
+  assert.match(html, /Under the board/);
+  assert.ok(html.indexOf('Moment 2') < html.indexOf('Moment 10'));
+  assert.match(html, /Independent candidates/);
+  assert.match(html, /Bedtime/);
+  const detail = await page(`/?candidate=${second}`);
+  assert.match(detail, /Corrected reference/);
+  assert.match(detail, /Generated master/);
+  assert.match(detail, /Persona One/);
+  assert.match(detail, /fixture-model/);
+});
+
+test('records explicit decisions and notes in the preparation CLI and rejects stale reviews', async () => {
+  const pending = await page(`/?candidate=${second}`);
+  const version = pending.match(/name="version" value="([a-f0-9]{64})"/)?.[1];
+  assert.ok(version);
+  assert.equal((await review(second, version, 'approve', 'blocked', 'https://example.invalid')).status, 403);
+  assert.equal((await review(second, version, 'approve', 'blocked', 'null')).status, 403);
+  const approved = await review(second, version, 'approve', 'Keep <Lime> & Amber');
+  assert.equal(approved.status, 303);
+  assert.match(approved.headers.get('location') ?? '', /decision=approved/);
+  assert.equal(preparation('inspect', second).decision, 'approved');
+  assert.equal(preparation('inspect', second).review_note, 'Keep <Lime> & Amber');
+  assert.match(await page(`/?decision=approved&candidate=${second}`), /Keep &lt;Lime&gt; &amp; Amber/);
+  assert.doesNotMatch(await page('/?painting=LP02&decision=pending'), /Moment 2\b/);
+  assert.equal((await review(second, version, 'reject', 'stale')).status, 409);
+  assert.equal(preparation('inspect', second).decision, 'approved');
+  const bedtime = await page(`/?candidate=${sleeping}`);
+  const bedtimeVersion = bedtime.match(/name="version" value="([a-f0-9]{64})"/)?.[1];
+  assert.ok(bedtimeVersion);
+  assert.equal((await review(sleeping, bedtimeVersion, 'reject', 'Too dark')).status, 303);
+  assert.equal(preparation('inspect', sleeping).decision, 'rejected');
+  assert.match(await page(`/?decision=rejected&candidate=${sleeping}`), /Too dark/);
+});
+
+test('serves allowlisted media and omits cross-origin and escaped files', async () => {
+  const media = `${origin}/media/master/${tenth}`;
+  const response = await fetch(media);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'image/png');
+  assert.equal(response.headers.get('cross-origin-resource-policy'), 'same-origin');
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), png);
+  assert.equal((await fetch(media, { headers: { 'Sec-Fetch-Site': 'same-site' } })).status, 403);
+  assert.equal((await fetch(media, { headers: { Origin: 'https://example.invalid' } })).status, 403);
+  const badHostStatus = await new Promise<number | undefined>((resolve, reject) => {
+    get(media, { headers: { Host: 'outside.invalid' } }, (response) => {
+      response.resume();
+      resolve(response.statusCode);
+    }).once('error', reject);
+  });
+  assert.equal(badHostStatus, 403);
+  assert.equal((await fetch(`${origin}/media/source/LP04/r1/reference`)).status, 404);
+  assert.equal((await fetch(`${origin}/media/source/LP02/r1/reference?path=${encodeURIComponent(catalog)}`)).status, 200);
+  assert.equal((await fetch(`${origin}/media/source/LP02/r1/%2e%2e%2fsecret.png`)).status, 404);
+});
+
+test('shows an originals-only work and a usable empty state before any import', async () => {
+  const html = await page('/?painting=LP03');
+  assert.match(html, /Originals only/);
+  assert.doesNotMatch(html, /name="action"/);
+  const empty = join(root, 'empty-private');
+  await mkdir(empty);
+  const emptyOrigin = await launch(empty);
+  const response = await fetch(emptyOrigin);
+  assert.equal(response.status, 200);
+  const emptyPage = await response.text();
+  assert.match(emptyPage, /No candidates to review/);
+  assert.match(emptyPage, /File unavailable/);
+  await assert.rejects(stat(join(empty, 'preparation', 'review.sqlite3')), { code: 'ENOENT' });
+});
+
+test('shows the saved synthetic week with schedule modes and outcomes', async () => {
+  const html = await page('/timeline');
+  for (const phrase of ['Synthetic simulation', 'Pinned reveal', 'Story', 'Bedtime', 'Automatic', 'Quiet', 'Away', 'Held', 'Neutral fallback']) {
+    assert.ok(html.includes(phrase), `Timeline is missing ${phrase}`);
+  }
+  assert.match(html, /Lime reappears beside Amber/);
+  assert.equal((await fetch(`${origin}/timeline`, { method: 'POST', headers: { Origin: origin } })).status, 405);
+});

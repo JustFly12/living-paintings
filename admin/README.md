@@ -1,0 +1,61 @@
+# Local curator admin
+
+From the Living Paintings checkout, run the following with Node.js 22.18 or newer.
+There are no npm dependencies to install.
+
+```sh
+npm --prefix admin start
+```
+
+Open [Artwork review](http://127.0.0.1:4177/). Use the printed `127.0.0.1` address
+and stop the server with Ctrl+C. Node 22 may display a warning for built-in SQLite.
+
+## Review artwork
+
+1. Import returned masters with the [preparation CLI](../docs/preparation.md).
+2. Pick a painting and a candidate. Use **Pending**, **Approved**, and
+   **Rejected** to filter that painting's review queue. Chapter candidates are
+   grouped and sorted by their numeric moment. Independent variations and those
+   tagged `bedtime`, `sleep` or `sleeping` have their own queue section.
+3. Compare the corrected reference and the generated master side-by-side. Switch
+   to **Source photograph** to see the intake photo. Select an image to view it
+   in a separate tab. On macOS, the server uses `sips` for HEIC browser previews.
+4. Enter an optional curator note and select **Approve master** or **Reject
+   master**. Verify the saved status and note in the browser or with
+   `python3 -m preparation inspect CANDIDATE_ID`.
+
+The app uses `pilot-manifest.json`, the ignored `private/` art tree and the same
+`private/preparation/review.sqlite3` as the CLI. An empty catalogue read does
+not create a database. A decision changes only the candidate's decision and note.
+A review from an outdated form returns a conflict with a link to the latest
+candidate. Approval requires both the matching corrected reference and the
+master to be available. LP03 is labelled **Originals only**. Its original and
+corrected reference can be viewed without review controls.
+
+The server listens only on `127.0.0.1`, checks the request host and origin, and
+resolves media through the catalogue or master digest beneath the configured
+private directory. This is a single-user local service. Keep it on the Mac and
+avoid forwarding the port.
+
+## Timeline
+
+[Playback timeline](http://127.0.0.1:4177/timeline) displays the checked-in
+[seven-day simulation](../examples/seven-day-timeline.csv). It groups events by
+local day and labels reveal, pinned, automatic, story, bedtime, quiet and away
+slots. **Held** marks a slot where the existing image stays on display. Image
+names in this screen are synthetic playback examples. Timeline editing, hosted
+admin, snapshot publication and device sync are separate pilot work.
+
+## Verify with a separate catalogue
+
+```sh
+npm --prefix admin test
+node admin/server.ts --catalog /path/to/fixture/pilot-manifest.json \
+  --private-dir /path/to/fixture/private --port 4180
+```
+
+The tests use Python 3.9 or newer to import synthetic images through the real CLI
+and verify review writes in a disposable SQLite catalogue. They also use live
+loopback requests to test access controls, stored decisions, the empty state and
+the timeline. Paths in a fixture manifest are relative to the manifest and must
+resolve into its designated private directory.
