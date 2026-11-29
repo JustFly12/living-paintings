@@ -2,13 +2,12 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Locations } from './catalogue.ts';
 import { scheduleArt } from './schedule-art.ts';
 import { loadSchedule, saveSchedule, scheduleVersion, todayPrague, validDate, type Slot } from './schedule-store.ts';
+import { scheduleSlotLimit, suggestScheduleTime, validScheduleTime } from './schedule-time.ts';
 import { renderSchedule, renderScheduleError, scheduleUrl, type EditScope, type ScheduleNotice } from './schedule-view.ts';
 
-const maxSlots = 24 * 60;
 const formLimit = 256 * 1024;
 const html = 'text/html; charset=utf-8';
 const plain = 'text/plain; charset=utf-8';
-const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const versionPattern = /^[a-f0-9]{64}$/;
 const savedText = {
   weekday: 'Weekday default saved.',
@@ -66,7 +65,7 @@ function readScheduleView(response: ServerResponse, url: URL, locations: Locatio
   } else if (isEditScope(saved) || saved === 'reset') {
     notice = { text: savedText[saved] };
   }
-  send(response, 200, html, renderSchedule(loadSchedule(locations.privateDir), scheduleArt(locations), date, maxSlots, scope ?? undefined, notice));
+  send(response, 200, html, renderSchedule(loadSchedule(locations.privateDir), scheduleArt(locations), date, scheduleSlotLimit, scope ?? undefined, notice));
 }
 
 function renderDraft(response: ServerResponse, locations: Locations, version: string, date: string, scope: EditScope, action: string, slots: Slot[]) {
@@ -75,11 +74,16 @@ function renderDraft(response: ServerResponse, locations: Locations, version: st
     return scheduleError(response, 409, 'Someone saved a schedule after you opened it. Open the current schedule to try again.', date);
   }
   const remove = /^remove:(\d+)$/.exec(action);
-  if (action === 'add' && slots.length < maxSlots) slots.push({ time: '', image: 'auto' });
-  else if (remove && Number(remove[1]) < slots.length) slots.splice(Number(remove[1]), 1);
-  else return scheduleError(response, 400, 'Choose a slot to add or remove.', date);
+  if (action === 'add' && slots.length < scheduleSlotLimit) {
+    const time = suggestScheduleTime(slots.map(slot => slot.time));
+    if (time) slots.push({ time, image: 'auto' });
+  } else if (remove && Number(remove[1]) < slots.length) {
+    slots.splice(Number(remove[1]), 1);
+  } else {
+    return scheduleError(response, 400, 'Choose a slot to add or remove.', date);
+  }
 
-  send(response, 200, html, renderSchedule(config, scheduleArt(locations), date, maxSlots, scope, undefined, slots));
+  send(response, 200, html, renderSchedule(config, scheduleArt(locations), date, scheduleSlotLimit, scope, undefined, slots));
 }
 
 async function writeSchedule(request: IncomingMessage, response: ServerResponse, locations: Locations, origin: string) {
@@ -95,20 +99,30 @@ async function writeSchedule(request: IncomingMessage, response: ServerResponse,
   if (form.has('draft') && (draft === null || scope === 'reset')) {
     return scheduleError(response, 400, 'Choose one slot action.', date);
   }
-  const times = form.getAll('time');
+  const legacyTimes = form.getAll('time');
+  const hours = form.getAll('hour');
+  const minutes = form.getAll('minute');
+  const splitTime = form.has('hour') || form.has('minute');
   const images = form.getAll('image');
-  if (times.length !== images.length || times.length > maxSlots || (scope === 'reset' && times.length)) {
+  if (splitTime && (legacyTimes.length || hours.length !== minutes.length)) {
+    return scheduleError(response, 400, 'Each slot needs an hour and a minute.', date);
+  }
+  const times = splitTime ? hours.map((hour, index) => `${hour}:${minutes[index]}`) : legacyTimes;
+  if (times.length !== images.length || times.length > scheduleSlotLimit || (scope === 'reset' && times.length)) {
     return scheduleError(response, 400, 'Each slot needs a time and a picture selection.', date);
   }
   const slots = times.map((time, index) => ({ time, image: images[index] }));
   if (draft !== null && scope !== 'reset') {
-    if (slots.some(({ time }) => time && !timePattern.test(time))) {
+    const invalid = splitTime
+      ? hours.some((hour, index) => !validScheduleTime(`${hour || '00'}:${minutes[index] || '00'}`))
+      : legacyTimes.some(time => time && !validScheduleTime(time));
+    if (invalid) {
       return scheduleError(response, 400, 'Enter valid local times before editing the slots.', date);
     }
     return renderDraft(response, locations, version, date, scope, draft, slots);
   }
 
-  if (times.some(time => !timePattern.test(time)) || new Set(times).size !== times.length) {
+  if (times.some(time => !validScheduleTime(time)) || new Set(times).size !== times.length) {
     return scheduleError(response, 400, 'Give each slot a different valid time.', date);
   }
   if (slots.some(({ image }) => image !== 'auto')) {

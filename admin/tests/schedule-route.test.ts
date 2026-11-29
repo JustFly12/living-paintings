@@ -126,19 +126,89 @@ test('rejects stale saves, invalid or duplicate times, ineligible pictures, and 
   assert.equal(getVersion(), current);
 });
 
-test('adds and removes unsaved rows through native forms', async (t) => {
-  const { request, form, getVersion } = await fixture(t);
+function selectedTimes(body: string) {
+  const editor = body.split('<template')[0];
+  return [...editor.matchAll(/<li class="schedule-slot" data-schedule-slot>(.*?)<\/li>/gs)]
+    .map(([row]) => [...row.matchAll(/<option value="([0-9]{2}|)"(?: hidden)? selected>/g)].map(match => match[1]).join(':'));
+}
+
+test('renders a labeled hour and minute picker with all clock values', async (t) => {
+  const { request } = await fixture(t);
+  const { body, status } = await request(`/schedule?date=${monday}&edit=day`);
+  assert.equal(status, 200);
+  assert.doesNotMatch(body, /<input type="time"/);
+  assert.deepEqual(selectedTimes(body), ['08:00', '13:00', '20:00']);
+  for (const [name, label, count] of [['hour', 'Hour', 24], ['minute', 'Minute', 60]] as const) {
+    const markup = new RegExp(`<label><span>${label}</span><select name="${name}" required>(.*?)</select></label>`).exec(body);
+    assert.ok(markup, `expected a labeled ${name} select`);
+    assert.deepEqual([...markup[1].matchAll(/<option value="([0-9]{2})"(?: selected)?>/g)].map(match => match[1]),
+      Array.from({ length: count }, (_, index) => String(index).padStart(2, '0')));
+  }
+});
+
+test('adds and removes unsaved rows through native forms, using the edited times and pictures', async (t) => {
+  const { request, locations, getVersion } = await fixture(t);
   const version = getVersion();
-  const draft = form('day', monday, [['14:00', 'auto']]);
-  draft.set('draft', 'add');
+  const [picture] = scheduleArt(locations);
+  const draft = new URLSearchParams({ scope: 'day', date: monday, version, draft: 'add' });
+  for (const [hour, minute, image] of [['00', '17', 'auto'], ['23', '17', picture.id], ['14', '03', 'auto']]) {
+    draft.append('hour', hour);
+    draft.append('minute', minute);
+    draft.append('image', image);
+  }
   const added = await request('/schedule', draft);
   assert.equal(added.status, 200);
   assert.match(added.body, /Change only this day/);
-  assert.match(added.body, /name="time" value="14:00"/);
-  assert.match(added.body, /name="time" value=""/);
+  assert.deepEqual(selectedTimes(added.body), ['00:17', '23:17', '14:03', '00:18']);
+  assert.ok(added.body.includes(`data-preview="${picture.url}" selected`));
   draft.set('draft', 'remove:0');
   const removed = await request('/schedule', draft);
   assert.equal(removed.status, 200);
-  assert.doesNotMatch(removed.body, /name="time" value="14:00"/);
+  assert.deepEqual(selectedTimes(removed.body), ['23:17', '14:03']);
+  assert.ok(removed.body.includes(`data-preview="${picture.url}" selected`));
   assert.equal(getVersion(), version);
+
+  const empty = await request('/schedule', new URLSearchParams({ scope: 'day', date: monday, version, draft: 'add' }));
+  assert.equal(empty.status, 200);
+  assert.deepEqual(selectedTimes(empty.body), ['08:00']);
+});
+
+test('preserves a missing legacy draft time and later edits to either clock part', async (t) => {
+  const { request, form, getVersion } = await fixture(t);
+  const legacy = form('day', monday, [['', 'auto'], ['22:17', 'auto']]);
+  legacy.set('draft', 'add');
+  const added = await request('/schedule', legacy);
+  assert.equal(added.status, 200);
+  assert.deepEqual(selectedTimes(added.body), [':', '22:17', '23:17']);
+
+  const edited = new URLSearchParams({ scope: 'day', date: monday, version: getVersion(), draft: 'add', hour: '', minute: '15', image: 'auto' });
+  const partial = await request('/schedule', edited);
+  assert.equal(partial.status, 200);
+  assert.deepEqual(selectedTimes(partial.body), [':15', '08:00']);
+  edited.delete('draft');
+  assert.equal((await request('/schedule', edited)).status, 400);
+});
+
+test('saves split clock values and rejects missing, invalid, mixed or duplicate time data', async (t) => {
+  const { request, getVersion } = await fixture(t);
+  const makeForm = () => new URLSearchParams({ scope: 'day', date: monday, version: getVersion(), hour: '22', minute: '17', image: 'auto' });
+  const valid = await request('/schedule', makeForm());
+  assert.equal(valid.status, 303);
+  assert.match((await request(valid.headers.Location)).body, /datetime="22:17"/);
+  for (const invalid of [
+    (form: URLSearchParams) => form.delete('minute'),
+    (form: URLSearchParams) => form.set('hour', '24'),
+    (form: URLSearchParams) => form.set('hour', '2'),
+    (form: URLSearchParams) => form.set('minute', '60'),
+    (form: URLSearchParams) => form.append('time', '08:00'),
+    (form: URLSearchParams) => {
+      form.append('hour', '22');
+      form.append('minute', '17');
+      form.append('image', 'auto');
+    },
+  ]) {
+    const form = makeForm();
+    invalid(form);
+    assert.equal((await request('/schedule', form)).status, 400);
+  }
 });

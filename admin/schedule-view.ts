@@ -10,6 +10,8 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZon
 const defaultTitle = { weekday: 'Weekday default', holiday: 'Weekend and holiday default' };
 const autoLabel = 'Automatic selection';
 const unavailableLabel = 'Picture unavailable';
+const hours = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, '0'));
+const minutes = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0'));
 
 export function scheduleUrl(date: string, scope?: EditScope) {
   const query = new URLSearchParams({ date });
@@ -41,10 +43,19 @@ function readSlots(slots: Slot[], art: Map<string, SchedulePicture>) {
   ${slots.length ? '' : '<p class="schedule-empty">No picture changes scheduled.</p>'}`;
 }
 
+function timeSelect(name: 'hour' | 'minute', label: string, current: string, options: string[]) {
+  return `<label><span>${label}</span><select name="${name}" required>${current ? '' : '<option value="" hidden selected></option>'}${options.map(value =>
+    `<option value="${value}"${value === current ? ' selected' : ''}>${value}</option>`).join('')}</select></label>`;
+}
+
 function editSlot(slot: Slot, art: Map<string, SchedulePicture>, index: number) {
   const picture = art.get(slot.image);
+  const [hour, minute = ''] = slot.time.split(':');
   return `<li class="schedule-slot" data-schedule-slot>
-    <label><span>Time</span><input type="time" name="time" value="${esc(slot.time)}" step="60" required></label>
+    <div class="schedule-time" role="group" aria-label="Time">
+      ${timeSelect('hour', 'Hour', hour, hours)}
+      ${timeSelect('minute', 'Minute', minute, minutes)}
+    </div>
     ${preview(picture)}
     <label><span>Picture</span><select name="image">
       <option value="auto"${slot.image === 'auto' ? ' selected' : ''}>${autoLabel}</option>
@@ -67,7 +78,7 @@ function editSlots(slots: Slot[], art: Map<string, SchedulePicture>, version: st
       <button class="button secondary" type="submit" name="draft" value="add" formnovalidate data-schedule-add${slots.length >= limit ? ' disabled' : ''}>Add slot</button>
       <a class="schedule-link" href="${esc(scheduleUrl(date))}">Cancel</a>
     </div>
-    <template data-schedule-template>${editSlot({ time: '', image: 'auto' }, art, 0)}</template>
+    <template data-schedule-template>${editSlot({ time: '00:00', image: 'auto' }, art, 0)}</template>
   </form>`;
 }
 

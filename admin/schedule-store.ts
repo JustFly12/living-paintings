@@ -3,12 +3,12 @@ import { closeSync, existsSync, mkdirSync, openSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { object, string } from '../snapshot/manifest.mts';
+import { validScheduleTime } from './schedule-time.ts';
 
 export type Slot = { time: string; image: string };
 export type ScheduleConfig = { weekday: Slot[]; holiday: Slot[]; overrides: Record<string, Slot[]> };
 
 const datePattern = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
-const clockPattern = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
 const dayMS = 86_400_000;
 const scheduleFile = 'schedule.sqlite3';
 const defaultTimes = ['08:00', '13:00', '20:00'];
@@ -77,7 +77,7 @@ function sortedSlots(value: unknown): Slot[] {
   const used = new Set<string>();
   return value.map(item => {
     const { time, image } = object(item, 'schedule slot', ['time', 'image']);
-    if (typeof time !== 'string' || time.length !== 5 || !clockPattern.test(time)) {
+    if (typeof time !== 'string' || !validScheduleTime(time)) {
       throw new Error('Schedule time must use HH:MM');
     }
     if (used.has(time)) throw new Error(`Duplicate schedule time ${time}`);

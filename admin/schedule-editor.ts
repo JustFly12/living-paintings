@@ -1,4 +1,6 @@
 // This TypeScript module is type-stripped by the local Node server.
+import { suggestScheduleTime } from './schedule-time.ts';
+
 document.addEventListener('change', event => {
   const select = event.target;
   if (!(select instanceof HTMLSelectElement) || select.name !== 'image') return;
@@ -28,14 +30,24 @@ document.addEventListener('click', event => {
   if (button === add) {
     const row = template.content.firstElementChild?.cloneNode(true) as HTMLLIElement | undefined;
     if (!row || rows.children.length >= Number(form.dataset.limit)) return;
+    const times = [...rows.children].map(slot => {
+      const hour = slot.querySelector<HTMLSelectElement>('select[name=hour]')?.value;
+      const minute = slot.querySelector<HTMLSelectElement>('select[name=minute]')?.value;
+      return `${hour}:${minute}`;
+    });
+    const time = suggestScheduleTime(times);
+    const hour = row.querySelector<HTMLSelectElement>('select[name=hour]');
+    const minute = row.querySelector<HTMLSelectElement>('select[name=minute]');
+    if (!time || !hour || !minute) return;
+    [hour.value, minute.value] = time.split(':');
     rows.append(row);
-    focus = row.querySelector('input') ?? undefined;
+    focus = hour;
   } else {
     const row = button.closest('[data-schedule-slot]');
     if (!row) return;
     const next = row.nextElementSibling ?? row.previousElementSibling;
     row.remove();
-    focus = next?.querySelector('input') ?? add;
+    focus = next?.querySelector<HTMLSelectElement>('select[name=hour]') ?? add;
   }
   event.preventDefault();
   rows.querySelectorAll<HTMLButtonElement>('[data-schedule-remove]').forEach((remove, index) => {

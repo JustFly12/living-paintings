@@ -38,6 +38,7 @@ const css = ['./studio.css', './intent.css', './timeline.css', './chapter.css', 
   .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
 const navigation = stripTypeScriptTypes(readFileSync(new URL('./navigation.ts', import.meta.url), 'utf8'));
 const scheduleEditor = stripTypeScriptTypes(readFileSync(new URL('./schedule-editor.ts', import.meta.url), 'utf8'));
+const scheduleTime = stripTypeScriptTypes(readFileSync(new URL('./schedule-time.ts', import.meta.url), 'utf8'));
 const html = 'text/html; charset=utf-8';
 const plain = 'text/plain; charset=utf-8';
 const reviewLimit = 16_384;
@@ -196,6 +197,7 @@ async function serve(request: IncomingMessage, response: ServerResponse) {
     response.setHeader('Allow', candidateRoute || storyRoute ? 'POST' : 'GET');
     return send(response, 405, plain, 'Method not allowed');
   }
+  if (url.pathname === '/schedule-time.ts') return send(response, 200, 'text/javascript; charset=utf-8', scheduleTime);
   if (url.pathname === '/navigation.js') return send(response, 200, 'text/javascript; charset=utf-8', navigation);
   if (url.pathname === '/studio.css') return send(response, 200, 'text/css; charset=utf-8', css);
   if (url.pathname === '/timeline') {
