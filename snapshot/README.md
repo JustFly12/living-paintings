@@ -105,8 +105,7 @@ The revision contains:
 The output directory name is the SHA-256 of the exact `index.json` bytes.
 The publisher stages the files beside the destination and renames the completed
 directory into place after flushing its files and directory entries. Repeating publication with the same inputs verifies and
-reuses the revision. Keep the snapshot inside the private tree and transfer
-the revision directory using the [local Pi sync procedure](../pi/README.md#activate-a-published-snapshot-locally).
+reuses the revision. Keep the snapshot inside the private tree. To deliver it over the network, follow [Assign and serve a revision over HTTPS](delivery.md). For a mounted revision directory, use the [local Pi sync procedure](../pi/README.md#activate-a-published-snapshot-locally).
 
 Run the publisher’s disposable fixture tests with
 `node --test snapshot/tests/publish.test.mts`. The

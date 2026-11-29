@@ -76,3 +76,9 @@ The studio recovery tool uses Node’s SQLite backup API for curator state and v
 ## 2026-11-30 · Choosing a slot time
 
 Use hour and minute menus with one-minute precision in each schedule editor. Suggest one hour after the latest time currently in the draft, wrapping at midnight and advancing to an unused minute if needed. An empty day starts at 08:00. GPT-6.2 Sol at medium effort implemented the controls and suggestion logic.
+
+## 2026-11-30 · Frame delivery over HTTPS
+
+One device credential reads one explicitly assigned revision. The operator verifies and assigns a prepared library as a separate action so testing a new studio schedule cannot change what the frame downloads. A pull checks TLS, reads the current assignment, reuses verified local files when available and activates the complete revision transactionally. Device browsing remains local.
+
+GPT-6.2 Sol at high effort implemented the HTTPS service and device pull in parallel. The coordinator integrated assignment, recovery and end-to-end verification. [Delivery guide](../snapshot/delivery.md)

@@ -14,6 +14,10 @@ Open the local [Schedule](http://127.0.0.1:4177/schedule) to edit weekday and we
 
 Use a disposable catalogue to exercise the publisher and device without reviewing any real artwork. [Snapshot rehearsal and commands](snapshot/README.md)
 
+## Deliver a library to the frame
+
+Assign a prepared revision, serve its verified files over HTTPS and let the frame pull them with its device credential. [Delivery and local rehearsal](snapshot/delivery.md)
+
 ## Run the simulated week
 
 From this checkout, run `python3 -m playback simulate` with Python 3.9 or newer. The [seven-day timeline](examples/seven-day-timeline.csv) shows each display change or hold, the selection reason and chapter position. The [playback guide](docs/playback.md) explains the synthetic inputs, trial schedule and journal.

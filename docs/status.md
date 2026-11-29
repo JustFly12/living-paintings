@@ -35,4 +35,8 @@ The studio, snapshot validator and offline scheduler support weekday and Czech w
 
 The local recovery drill restored the private catalogue, all nine review records and the prepared frame revision to a fresh directory. Preparing the library again reused the restored revision. [Local recovery instructions](../admin/recovery.md)
 
-Hosted admin, authenticated snapshot delivery, a verified off-host restore, and the physical Pi, panel and buttons remain open. The captured timeline uses synthetic assets. A physical week and a network interruption during real sync still need separate evidence. The [implementation checklist](../2026-11-29-living-paintings.md) tracks those gates.
+## Authenticated delivery rehearsal · 30 November 2026
+
+An HTTPS service on this Mac delivered one assigned revision from a restored copy of the private catalogue to a disposable device store. The device verified every image digest and repeated the pull. A synthetic rehearsal exercised interruption, continued playback, retry and local browsing through the same server and device commands. The studio also passed a browser test that added a prefilled slot, selected its hour and minute and saved the day. [Run the delivery rehearsal](../snapshot/delivery.md)
+
+Hosted curator access, deployment of the delivery service, a verified off-host restore, and the physical Pi, panel and buttons remain open. The captured timeline uses synthetic assets. A physical week and a network interruption during real sync still need separate evidence. The [implementation checklist](../2026-11-29-living-paintings.md) tracks those gates.
