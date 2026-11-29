@@ -44,4 +44,4 @@ The [local curator recovery guide](../admin/recovery.md) covers a separate studi
 3. Restore into a disposable directory and separate database. Run SQLite integrity checks, resolve each published manifest reference and compare each asset’s byte length and hash. Authenticate a test device and fetch the restored revision.
 4. Test a rollback to the preceding revision and the frame's playback journal across recovery. Record the commands and revision tested in the project runbook after the service exists.
 
-This procedure is proposed. A deployed service, off-host backup and device restore still require a rehearsal.
+The local studio recovery procedure was rehearsed on 30 November 2026. Restoring a fresh catalogue recovered all nine private reviews and reproduced the prepared frame revision. The hosted service, off-host storage and physical-device restore still require a rehearsal. [Local recovery guide](../admin/recovery.md)

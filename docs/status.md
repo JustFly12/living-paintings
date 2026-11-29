@@ -31,6 +31,8 @@ All nine generation receipts have an image-specific intent. Chrome checks in a d
 
 The first nine image reviews are complete. The local studio prepared a private revision from the four corrected originals and the approved artwork. A disposable device store verified every asset hash, ran nine scheduled changes against the prepared library, and handled Back, Back and Current before syncing again. The review decisions and private files stay on this Mac.
 
-The studio, snapshot validator and offline scheduler support weekday and Czech weekend/holiday schedules and whole-day overrides. Headless Chrome exercised preview, save, preparation and restore-default. The integrated suites passed 22 studio tests, one Chrome workflow, 38 Python tests and 42 Pi/snapshot tests. [Open the schedule](http://127.0.0.1:4177/schedule) · [Studio guide](../admin/README.md#schedule-pictures)
+The studio, snapshot validator and offline scheduler support weekday and Czech weekend/holiday schedules and whole-day overrides. Headless Chrome exercised preview, save, preparation and restore-default. The integrated suites passed 26 studio and recovery tests, one Chrome workflow, 38 Python tests and 42 Pi/snapshot tests. [Open the schedule](http://127.0.0.1:4177/schedule) · [Studio guide](../admin/README.md#schedule-pictures)
+
+The local recovery drill restored the private catalogue, all nine review records and the prepared frame revision to a fresh directory. Preparing the library again reused the restored revision. [Local recovery instructions](../admin/recovery.md)
 
 Hosted admin, authenticated snapshot delivery, a verified off-host restore, and the physical Pi, panel and buttons remain open. The captured timeline uses synthetic assets. A physical week and a network interruption during real sync still need separate evidence. The [implementation checklist](../2026-11-29-living-paintings.md) tracks those gates.
