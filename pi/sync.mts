@@ -13,6 +13,7 @@ import {
 
 type Snapshot = { revision: string; directory: string };
 type State = { current: Snapshot; previous: Snapshot | null };
+type CopyInstalledAsset = (asset: IndexAsset, destination: string) => Promise<boolean>;
 
 const stagingPrefix = '.staging-';
 const databaseName = 'snapshots.sqlite';
@@ -115,8 +116,6 @@ async function verifySnapshot(root: string, revision: string, python: string, st
   if (staging !== undefined) {
     await writeFile(join(staging, 'index.json'), index, { flag: 'wx', mode: 0o600, flush: true });
     await writeFile(join(staging, 'manifest.json'), manifest, { flag: 'wx', mode: 0o600, flush: true });
-    await syncDirectory(join(staging, 'files'));
-    await syncDirectory(staging);
   }
   return assets;
 }
@@ -184,9 +183,14 @@ async function usableSnapshot(store: string, python: string, snapshot: Snapshot 
   }
 }
 
-async function sync(store: string, source: string, python: string): Promise<Snapshot> {
-  const revision = digest(basename(source), 'source revision directory');
+async function installSnapshot(
+  store: string,
+  python: string,
+  getRevision: () => Promise<string>,
+  stage: (revision: string, directory: string, db: DatabaseSync) => Promise<Map<string, IndexAsset>>,
+): Promise<Snapshot> {
   return mutation(store, async (db) => {
+    const revision = await getRevision();
     const revisions = join(store, 'revisions');
     await mkdir(revisions, { recursive: true, mode: 0o700 });
     await syncDirectory(store);
@@ -199,7 +203,9 @@ async function sync(store: string, source: string, python: string): Promise<Snap
     if (current?.revision === revision) return current;
     const staging = await mkdtemp(join(revisions, stagingPrefix));
     try {
-      const assets = await verifySnapshot(source, revision, python, staging);
+      const assets = await stage(revision, staging, db);
+      await syncDirectory(join(staging, 'files'));
+      await syncDirectory(staging);
       const snapshot = { revision, directory: `${revision}-${basename(staging).slice(stagingPrefix.length)}` };
       const prior = state?.previous;
       const previous = current ?? (prior?.revision === revision ? null : await usableSnapshot(store, python, prior));
@@ -212,6 +218,42 @@ async function sync(store: string, source: string, python: string): Promise<Snap
       await rm(staging, { recursive: true, force: true });
     }
   });
+}
+
+async function sync(store: string, source: string, python: string): Promise<Snapshot> {
+  const revision = digest(basename(source), 'source revision directory');
+  return installSnapshot(store, python, async () => revision,
+    (expected, staging) => verifySnapshot(source, expected, python, staging));
+}
+
+async function copyInstalledAsset(db: DatabaseSync, store: string, asset: IndexAsset, destination: string) {
+  const copies = db.prepare(`SELECT DISTINCT revision, directory FROM image_bindings
+    WHERE sha256 = ? AND bytes = ?`).all(asset.sha256, asset.bytes);
+  for (const copy of copies) {
+    try {
+      const snapshot = { revision: String(copy.revision), directory: String(copy.directory) };
+      const files = join(snapshotPath(store, snapshot), 'files');
+      requireValue((await lstat(files)).isDirectory(), 'Expected a files directory in the snapshot');
+      await verifyAsset(join(files, asset.sha256), asset, destination);
+      return true;
+    } catch {
+      await rm(destination, { force: true });
+    }
+  }
+  return false;
+}
+
+export async function installRemoteSnapshot(
+  store: string,
+  python: string,
+  getRevision: () => Promise<string>,
+  populate: (revision: string, staging: string, copyInstalled: CopyInstalledAsset) => Promise<void>,
+) {
+  const snapshot = await installSnapshot(store, python, getRevision, async (revision, staging, db) => {
+    await populate(revision, staging, (asset, destination) => copyInstalledAsset(db, store, asset, destination));
+    return verifySnapshot(staging, revision, python);
+  });
+  return join(snapshotPath(store, snapshot), 'manifest.json');
 }
 
 function bindImages(db: DatabaseSync, assets: Map<string, IndexAsset>, snapshot: Snapshot) {
@@ -315,4 +357,4 @@ async function main() {
   }
 }
 
-await main();
+if (import.meta.main) await main();

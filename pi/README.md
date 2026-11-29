@@ -106,3 +106,44 @@ synthetic sync tests from the checkout:
 ```sh
 node --test pi/sync.test.mts
 ```
+
+## Pull a revision over HTTPS
+
+Run this command from the checkout as the playback account. Set
+`FRAME_ORIGIN` to the HTTPS origin, for example `https://frame.example.org`.
+Set `FRAME_TOKEN_FILE` to a private regular file containing the device’s
+Bearer token. Use mode `0600` when the playback account owns the file.
+
+```sh
+SNAPSHOTS="$FRAME_DATA_ROOT/snapshots"
+node pi/pull.mts --origin "$FRAME_ORIGIN" --token-file "$FRAME_TOKEN_FILE" \
+  --store "$SNAPSHOTS"
+```
+
+The pull verifies the certificate and server name using Node’s default
+trust roots. For a private certificate authority, pass `--ca "$FRAME_CA_PEM"`.
+Pass `--python "$FRAME_PYTHON"` to select playback’s Python interpreter.
+The token travels in the Authorization header. The client refuses HTTP and
+redirects. Keep the token file outside the checkout and snapshot store.
+
+The command prints the same active manifest path as `sync current`.
+It fetches the current revision pointer, then verifies its index, manifest
+and assets before activating it in the local store. When the current
+revision still verifies, only the pointer is fetched. Matching assets in
+installed revisions are copied and verified by SHA-256 and length. The
+client downloads missing or damaged copies. One process at a time polls
+and stages a revision for the same store.
+
+Each request has a 30-second timeout. The pointer is limited to 4 KiB, the
+index and manifest to 16 MiB each, and each asset to 64 MiB. Asset downloads
+stream directly to a private staging directory on the store’s volume.
+If a pull fails, the last active snapshot stays available. Run the same
+command again once the origin comes back. The playback journal remains
+local to playback. Use `sync rollback` with the same store to restore the
+preceding verified revision offline.
+
+The synthetic HTTPS tests use `openssl` and an ephemeral loopback listener.
+
+```sh
+node --test pi/pull.test.mts
+```
