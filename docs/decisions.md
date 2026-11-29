@@ -46,3 +46,7 @@ Use TypeScript for new application and Pi tooling. The curator studio runs on th
 ## 2026-11-30 · Artwork approval and engineering dependencies
 
 Curator approval controls eligibility of generated artwork for a frame library. Develop and test publication, device storage and offline playback against disposable synthetic catalogues while the nine real masters await review. Use separate storage for the active snapshot and the device's playback journal. GPT-6.2 Sol handled the TypeScript publisher and sync implementation; GPT-6.2 Astra reviewed their interaction.
+
+## 2026-11-30 · Whole-story review
+
+The curator reviews all imported versions in story order, with retries and alternates grouped under their moment. Standalone bedtime has its own individual review. The local SQLite catalogue stores one editable story note per painting and chapter. Candidate decisions and playback eligibility remain independent of that note. GPT-6.2 Sol implemented and verified the TypeScript workflow with disposable artwork fixtures. [Whole-story review guide](../admin/README.md#review-a-whole-story)

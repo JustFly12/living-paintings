@@ -42,6 +42,18 @@ resolves media through the catalogue or master digest beneath the configured
 private directory. This is a single-user local service. Keep it on the Mac and
 avoid forwarding the port.
 
+### Review a whole story
+
+Choose **Whole story** above the selected painting's decision filters. All
+imported moments appear in order, with each version's review status. Retries and
+alternates appear under their moment. Select any thumbnail to open its
+individual review. Standalone bedtime remains in the independent queue.
+
+Choose **Add story feedback** to comment on continuity, pacing or the sequence.
+After saving, use **Edit story feedback** to revise it. The SQLite catalogue
+stores one note per painting and chapter. Saving it leaves each candidate's
+decision and note as recorded. If an edit conflicts, open the latest feedback.
+
 ## Timeline
 
 [Playback timeline](http://127.0.0.1:4177/timeline) displays the checked-in

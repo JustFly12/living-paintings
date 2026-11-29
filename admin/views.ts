@@ -1,12 +1,13 @@
 import { candidateKind, decisions, masterMedia, matchesRevision, reviewVersion, sourceMedia } from './catalogue.ts';
 import type { Candidate, Filter, Locations, Painting, Revision, SourceKind } from './catalogue.ts';
+import { chapterNav, chapterUrl, renderChapter, type ChapterView } from './chapter-view.ts';
 import { hasPhotoPreview } from './media.ts';
+import { esc, reviewUrl, status, titleCase } from './review-markup.ts';
 import type { Event } from './timeline.ts';
 import type { TimelineImage } from './timeline-previews.ts';
 
-const escapeMap: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const esc = (value: string | number) => String(value).replace(/[&<>"']/g, (char) => escapeMap[char]);
-const titleCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).replace(/[-_]/g, ' ');
+export { reviewUrl } from './review-markup.ts';
+
 const encoded = (value: string) => encodeURIComponent(value);
 
 function page(title: string, current: 'review' | 'timeline', body: string) {
@@ -22,14 +23,6 @@ function page(title: string, current: 'review' | 'timeline', body: string) {
   <div role="status" aria-live="polite" id="studio-message"></div>
   <main id="content" class="outer">${body}</main>
   </body></html>`;
-}
-
-export function reviewUrl(painting: string, decision: Filter, candidate?: string, source?: SourceKind, saved?: string) {
-  const params = new URLSearchParams({ painting, decision });
-  if (candidate) params.set('candidate', candidate);
-  if (source === 'photo') params.set('source', source);
-  if (saved) params.set('saved', saved);
-  return `/?${params}`;
 }
 
 function sourceUrl(painting: Painting, revision: Revision, kind: SourceKind) {
@@ -60,15 +53,12 @@ function artworkPanel(label: string, url: string | undefined, description: strin
   </div></figure>`;
 }
 
-function status(candidate: Candidate) {
-  return `<span class="status ${candidate.decision}">${titleCase(candidate.decision)}</span>`;
-}
-
-function filters(painting: Painting, filter: Filter, candidates: Candidate[]) {
+function filters(painting: Painting, filter: Filter, candidates: Candidate[], chapter?: ChapterView) {
   const allFilters = ['all', ...decisions] as const;
   return `<nav class="filters" aria-label="Filter by review decision">${allFilters.map((value) => {
     const count = value === 'all' ? candidates.length : candidates.filter((candidate) => candidate.decision === value).length;
-    return `<a href="${esc(reviewUrl(painting.id, value))}"${value === filter ? ' aria-current="page"' : ''}>${titleCase(value)} <span>${count}</span></a>`;
+    const href = chapter ? chapterUrl({ painting: painting.id, filter: value }, chapter.id) : reviewUrl(painting.id, value);
+    return `<a href="${esc(href)}"${value === filter ? ' aria-current="page"' : ''}>${titleCase(value)} <span>${count}</span></a>`;
   }).join('')}</nav>`;
 }
 
@@ -161,12 +151,14 @@ function reviewDecision(candidate: Candidate, approvalAllowed: boolean, saved: b
 }
 
 export function renderReview(locations: Locations, paintings: Painting[], candidates: Candidate[], painting: Painting,
-  filter: Filter, candidate: Candidate | undefined, source: SourceKind, saved: boolean) {
+  filter: Filter, candidate: Candidate | undefined, source: SourceKind, saved: boolean, chapter?: ChapterView) {
   const workCandidates = candidates.filter((item) => item.painting_id === painting.id);
   const pendingPaintings = new Set(candidates.filter((item) => item.decision === 'pending').map((item) => item.painting_id));
   const nextPainting = pendingPaintings.has(painting.id) ? painting.id
     : paintings.find((item) => item.variations_allowed && pendingPaintings.has(item.id))?.id;
   const filtered = filter === 'all' ? workCandidates : workCandidates.filter((item) => item.decision === filter);
+  const chapterIds = Array.from(new Set(workCandidates.flatMap((item) => item.chapter ? [item.chapter] : [])));
+  const context = { painting: painting.id, filter, candidate: candidate?.id, source };
   const revisionId = candidate?.source_revision ?? painting.active_revision;
   const revision = painting.revisions.find((item) => item.id === revisionId);
   const correctRevision = !candidate || matchesRevision(candidate, revision);
@@ -195,8 +187,9 @@ export function renderReview(locations: Locations, paintings: Painting[], candid
     ${filtered.length ? candidateQueue(painting, filter, filtered, candidate) : ''}
     <section class="workspace" id="selected-painting" aria-label="Selected painting"><div class="painting-head"><div><p class="eyebrow">${esc(painting.id)}</p><h2>${esc(painting.name)}</h2></div>
       ${painting.variations_allowed ? '' : '<span class="status restricted">Originals only</span>'}</div>
-      ${painting.variations_allowed ? filters(painting, filter, workCandidates) : ''}
-      ${selectedReview}
+      ${chapterNav(context, chapterIds, chapter?.id)}
+      ${painting.variations_allowed ? filters(painting, filter, workCandidates, chapter) : ''}
+      ${chapter ? renderChapter(locations.privateDir, context, chapter, workCandidates, painting.variations_allowed) : selectedReview}
     </section></div>`);
 }
 

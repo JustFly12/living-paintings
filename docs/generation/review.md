@@ -2,6 +2,9 @@
 
 Five independent Card Table variations, three ordered Mermaid chapter moments and one independent bedtime candidate were imported pending curator review. Each row links to a live comparison on this Mac and to its generation receipt. The private review database holds the current decision.
 
+[Open the whole Mermaid story](http://127.0.0.1:4177/?painting=LP02&chapter=under-the-board)
+to see M1–M3 together and leave feedback on the sequence.
+
 | Label | Candidate | Role | Generation record |
 | --- | --- | --- | --- |
 | C1 | [The first deal](http://127.0.0.1:4177/?candidate=77a93257e23a5bf6c4a74ac2a8e071cd258d0f218239218bdaed6945272f51d4) | Independent variation | [Prompt and hashes](2026-11-29/C1.json) |

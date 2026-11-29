@@ -63,7 +63,7 @@ function privateFile(root: string, requested: string): string | undefined {
   }
 }
 
-function openReviews(privateDir: string, readOnly: boolean): DatabaseSync | undefined {
+export function openReviews(privateDir: string, readOnly: boolean): DatabaseSync | undefined {
   const file = privateFile(privateDir, join(privateDir, 'preparation', 'review.sqlite3'));
   if (!file) return;
   const db = new DatabaseSync(file, { readOnly });

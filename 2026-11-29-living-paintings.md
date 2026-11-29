@@ -53,6 +53,8 @@ Verified on 29 November 2026. Five LP04 variations, three sequential LP02 chapte
 
 **Pilot check.** The curator can trace a displayed image to its source, compare independent variations with a chapter, and regenerate selected outputs after a reshoot. Select the OpenAI models and batch size using pilot fidelity, continuity, review effort and cost. Parallelise independent paintings only after their shared names are settled.
 
+Verified on 30 November 2026 with synthetic imports. The chapter review shows numeric moment order across decision filters, groups retries and alternates, links each thumbnail to individual review and keeps standalone bedtime in the independent queue. Story feedback can be saved and revised without changing candidate decisions. The local admin rejects stale feedback edits. [Review guide](admin/README.md#review-a-whole-story)
+
 ## 3. Implement local selection and simulate a week
 
 Build and test the selector independently of the screen and network. A useful interface is `choose_next(slot, context, library, playback_state)`, returning a display image or a hold decision plus a human-readable reason. Inject the clock, forecast and random source for repeatable tests.

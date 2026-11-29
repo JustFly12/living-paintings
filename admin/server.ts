@@ -9,6 +9,8 @@ import {
   reviewVersion, sourceMedia, writeDecision,
 } from './catalogue.ts';
 import type { Filter, Locations, Media } from './catalogue.ts';
+import { chapterNoteLimit, writeChapterFeedback } from './chapter.ts';
+import { chapterUrl } from './chapter-view.ts';
 import { hasPhotoPreview, photoBytes } from './media.ts';
 import { loadTimeline } from './timeline.ts';
 import { timelineImages } from './timeline-previews.ts';
@@ -28,7 +30,7 @@ if (!/^\d+$/.test(values.port) || port > 65535) throw new Error('Use a port betw
 
 const host = '127.0.0.1';
 let origin: string;
-const css = ['./studio.css', './intent.css']
+const css = ['./studio.css', './intent.css', './timeline.css', './chapter.css']
   .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
 const navigation = stripTypeScriptTypes(readFileSync(new URL('./navigation.ts', import.meta.url), 'utf8'));
 const html = 'text/html; charset=utf-8';
@@ -69,7 +71,7 @@ function requestProtection(response: ServerResponse) {
   response.setHeader('X-Frame-Options', 'DENY');
 }
 
-async function saveReview(request: IncomingMessage, response: ServerResponse, id: string) {
+async function readReviewForm(request: IncomingMessage, response: ServerResponse) {
   if (request.headers.origin !== origin) return send(response, 403, plain, 'A same-origin review form is required.');
   if (request.headers['content-type']?.split(';')[0].trim() !== 'application/x-www-form-urlencoded') {
     return send(response, 415, plain, 'Submit the review form.');
@@ -84,7 +86,12 @@ async function saveReview(request: IncomingMessage, response: ServerResponse, id
     }
     chunks.push(chunk);
   }
-  const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+  return new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+}
+
+async function saveReview(request: IncomingMessage, response: ServerResponse, id: string) {
+  const form = await readReviewForm(request, response);
+  if (!form) return;
   const action = form.get('action');
   const note = form.get('note')?.trim() || null;
   if ((action !== 'approve' && action !== 'reject') || (note?.length ?? 0) > noteLimit) {
@@ -109,15 +116,52 @@ async function saveReview(request: IncomingMessage, response: ServerResponse, id
   response.end();
 }
 
+function reviewFilter(params: URLSearchParams): Filter {
+  const decision = params.get('decision');
+  return decisions.find((item) => item === decision) ?? 'all';
+}
+
+async function saveStoryFeedback(request: IncomingMessage, response: ServerResponse, params: URLSearchParams) {
+  const form = await readReviewForm(request, response);
+  if (!form) return;
+  const paintingId = params.get('painting');
+  const chapter = params.get('chapter');
+  const painting = loadPaintings(locations.catalog).find((item) => item.id === paintingId);
+  const candidates = loadCandidates(locations.privateDir);
+  if (!painting || !chapter || !candidates.some((item) => item.painting_id === paintingId && item.chapter === chapter)) {
+    return send(response, 404, html, renderError('Story unavailable', 'Choose a story from the current catalogue.'));
+  }
+  const filter = reviewFilter(params);
+  const candidate = candidates.find((item) => item.id === params.get('candidate') && item.painting_id === paintingId
+    && (filter === 'all' || filter === item.decision))?.id;
+  const context = { painting: painting.id, filter, candidate, source: params.get('source') === 'photo' ? 'photo' as const : undefined };
+  const storyLink = chapterUrl(context, chapter);
+  if (!painting.variations_allowed) {
+    return send(response, 409, html, renderError('Originals only', 'This painting is restricted to original playback.', 'review', storyLink));
+  }
+  const note = form.get('story-note')?.trim();
+  if (form.get('intent') !== 'save-story-note' || !note || note.length > chapterNoteLimit) {
+    return send(response, 400, html, renderError('Feedback unavailable', `Enter story feedback between 1 and ${chapterNoteLimit.toLocaleString('en-US')} characters.`, 'review', storyLink));
+  }
+  const version = form.get('version');
+  if (!version || !writeChapterFeedback(locations.privateDir, painting.id, chapter, version, note)) {
+    return send(response, 409, html, renderError('Story feedback changed', 'Open the current story feedback before editing.', 'review', storyLink));
+  }
+  response.writeHead(303, { Location: `${chapterUrl(context, chapter, 'saved')}#chapter-feedback` });
+  response.end();
+}
+
 async function serve(request: IncomingMessage, response: ServerResponse) {
   requestProtection(response);
   if (!sameLocalOrigin(request)) return send(response, 403, plain, 'Local access only');
   const url = new URL(request.url ?? '/', origin);
   if (url.origin !== origin) return send(response, 403, plain, 'Local access only');
   const candidateRoute = url.pathname.match(/^\/review\/([a-f0-9]{64})$/);
+  const storyRoute = url.pathname === '/review/story';
   if (request.method === 'POST' && candidateRoute) return saveReview(request, response, candidateRoute[1]);
+  if (request.method === 'POST' && storyRoute) return saveStoryFeedback(request, response, url.searchParams);
   if (request.method !== 'GET') {
-    response.setHeader('Allow', candidateRoute ? 'POST' : 'GET');
+    response.setHeader('Allow', candidateRoute || storyRoute ? 'POST' : 'GET');
     return send(response, 405, plain, 'Method not allowed');
   }
   if (url.pathname === '/navigation.js') return send(response, 200, 'text/javascript; charset=utf-8', navigation);
@@ -156,8 +200,7 @@ async function serve(request: IncomingMessage, response: ServerResponse) {
 
   const paintings = loadPaintings(locations.catalog);
   const candidates = loadCandidates(locations.privateDir).filter((item) => paintings.some((painting) => painting.id === item.painting_id));
-  const selectedDecision = url.searchParams.get('decision');
-  const filter: Filter = decisions.find((item) => item === selectedDecision) ?? 'all';
+  const filter = reviewFilter(url.searchParams);
   const candidateId = url.searchParams.get('candidate');
   const requested = candidates.find((item) => item.id === candidateId);
   const paintingId = url.searchParams.get('painting') ?? requested?.painting_id;
@@ -170,17 +213,22 @@ async function serve(request: IncomingMessage, response: ServerResponse) {
     const description = paintingId ? 'Choose another painting from the pilot collection.' : 'Run the pilot intake to add source paintings.';
     return send(response, paintingId ? 404 : 200, html, renderError(title, description));
   }
+  const chapterId = url.searchParams.get('chapter');
+  if (chapterId !== null && !candidates.some((item) => item.painting_id === painting.id && item.chapter === chapterId)) {
+    return send(response, 404, html, renderError('Story unavailable', 'Choose a story from the current catalogue.', 'review', reviewUrl(painting.id, filter)));
+  }
+  const chapter = chapterId ? { id: chapterId, editing: url.searchParams.get('edit-story') === '1', saved: url.searchParams.get('story-saved') === '1' } : undefined;
   const queue = eligible.filter((item) => item.painting_id === painting.id);
   const next = queue.find((item) => item.decision === 'pending') ?? queue[0];
   const chapterMoments = next?.chapter ? queue.filter((item) => item.chapter === next.chapter && item.decision === next.decision) : [];
   chapterMoments.sort((left, right) => Number(left.position) - Number(right.position));
   const candidate = candidateId ? queue.find((item) => item.id === candidateId) : chapterMoments[0] ?? next;
-  if (candidateId && !candidate) {
+  if (!chapter && candidateId && !candidate) {
     return send(response, 404, html, renderError('Candidate unavailable', 'Choose All to see every candidate for this painting.', 'review', reviewUrl(painting.id, 'all')));
   }
   const source = url.searchParams.get('source') === 'photo' ? 'photo' : 'reference';
   const saved = Boolean(candidate && url.searchParams.get('saved') === candidate.decision && candidate.decision !== 'pending');
-  return send(response, 200, html, renderReview(locations, paintings, candidates, painting, filter, candidate, source, saved));
+  return send(response, 200, html, renderReview(locations, paintings, candidates, painting, filter, candidate, source, saved, chapter));
 }
 
 const server = createServer((request, response) => {
