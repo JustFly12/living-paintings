@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkManifest, digest, readIndex, requireValue, sha256 } from './index.mts';
 
+import { assetLimit, metadataLimit } from './delivery-limits.mts';
+
 const readFlags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 const bearer = /^[A-Za-z0-9._~+/-]+=*$/;
 const revisionRoute = /^\/v1\/revisions\/([0-9a-f]{64})\/(index\.json|manifest\.json|files\/([0-9a-f]{64}))$/;
@@ -56,13 +58,14 @@ export async function readRevisionMetadata(revisions: string, revision: string,
   const stamp = stats.map(fileStamp).join('/');
   if (cached?.revision === revision && cached.stamp === stamp) return cached;
 
-  const [index, manifest] = await Promise.all([readPlainFile(indexPath), readPlainFile(manifestPath)]);
+  const [index, manifest] = await Promise.all([readPlainFile(indexPath, metadataLimit), readPlainFile(manifestPath, metadataLimit)]);
   requireValue(sha256(index) === revision, 'Index digest differs from revision');
   const { assets, manifestSha256 } = readIndex(index);
   requireValue(sha256(manifest) === manifestSha256, 'Manifest digest differs from index');
   checkManifest(manifest, assets);
   const files = new Map<string, number>();
   for (const { sha256: hash, bytes } of assets.values()) {
+    requireValue(bytes <= assetLimit, 'Asset exceeds the device transfer limit');
     const prior = files.get(hash);
     requireValue(prior === undefined || prior === bytes, 'Index repeats a file with different sizes');
     files.set(hash, bytes);

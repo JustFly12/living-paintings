@@ -7,13 +7,12 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkManifest, digest, parseJSON, readIndex, requireValue, sha256, type IndexAsset } from '../snapshot/index.mts';
 import { object } from '../snapshot/manifest.mts';
+import { assetLimit, metadataLimit } from '../snapshot/delivery-limits.mts';
 import { installRemoteSnapshot } from './sync.mts';
 
 const usage = 'Usage: node pi/pull.mts --origin https://host[:port] --token-file <path> --store <directory> '
   + '[--ca <pem-path>] [--python <executable>]';
 const pointerLimit = 4 * 1024;
-const metadataLimit = 16 * 1024 * 1024;
-const assetLimit = 64 * 1024 * 1024;
 const requestTimeout = 30_000;
 
 type Client = { origin: URL; agent: Agent; token: string };
