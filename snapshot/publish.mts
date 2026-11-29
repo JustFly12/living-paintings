@@ -20,8 +20,8 @@ const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex
 const jsonBytes = (value: unknown) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const defaultProject = fileURLToPath(new URL('../', import.meta.url));
 
-function readBindings(path: string, assets: Map<string, Asset>): Map<string, Binding> {
-  const input = object(JSON.parse(readFileSync(path, 'utf8')), 'bindings');
+function readBindings(raw: unknown, assets: Map<string, Asset>): Map<string, Binding> {
+  const input = object(raw, 'bindings');
   const bindings = new Map<string, Binding>();
   for (const [asset, value] of Object.entries(input)) {
     if (!assets.has(asset)) throw new Error(`Unexpected binding for ${asset}`);
@@ -106,14 +106,9 @@ function syncDirectory(path: string) {
   }
 }
 
-function publish(manifestPath: string, bindingsPath: string, output: string, project: string): string {
-  const { manifest, assets } = validateManifest(JSON.parse(readFileSync(manifestPath, 'utf8')));
-  const bindings = readBindings(bindingsPath, assets);
-  const locations = {
-    catalog: join(project, 'pilot-manifest.json'),
-    privateDir: join(project, 'private'),
-    timeline: '',
-  };
+export function publishLibrary(rawManifest: unknown, rawBindings: unknown, output: string, locations: Locations): string {
+  const { manifest, assets } = validateManifest(rawManifest);
+  const bindings = readBindings(rawBindings, assets);
   const paintings = new Map(loadPaintings(locations.catalog).map(item => [item.id, item]));
   const needsCandidates = [...bindings.values()].some(binding => binding.kind === 'candidate');
   const candidates = new Map(needsCandidates ? loadCandidates(locations.privateDir).map(item => [item.id, item]) : []);
@@ -168,7 +163,7 @@ function publish(manifestPath: string, bindingsPath: string, output: string, pro
   return revision;
 }
 
-try {
+function main() {
   const { values } = parseArgs({ options: {
     manifest: { type: 'string' },
     bindings: { type: 'string' },
@@ -181,9 +176,18 @@ try {
     console.log(usage);
   } else {
     if (!values.manifest || !values.bindings || !values.output) throw new Error(usage);
-    console.log(publish(values.manifest, values.bindings, resolve(values.output), resolve(values.project)));
+    const project = resolve(values.project);
+    const locations = { catalog: join(project, 'pilot-manifest.json'), privateDir: join(project, 'private'), timeline: '' };
+    console.log(publishLibrary(JSON.parse(readFileSync(values.manifest, 'utf8')),
+      JSON.parse(readFileSync(values.bindings, 'utf8')), resolve(values.output), locations));
   }
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
+}
+
+if (import.meta.main) {
+  try {
+    main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
 }
