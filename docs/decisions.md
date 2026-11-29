@@ -58,3 +58,9 @@ The curator reviews all imported versions in story order, with retries and alter
 The generation receipts supply the intended scene and any deliberate Easter egg. History uses the recorded image when identifiable. Events from the example week label an illustrative counterpart or original reference explicitly. Each day filter has its own URL. The studio serves the same HTML to direct links and in-place navigation, with browser history and private drafts scoped to the tab.
 
 GPT-6.2 Sol at medium effort handled individual decisions, intent and history previews. GPT-6.2 Sol at high effort handled story feedback and its independent write path.
+
+## 2026-11-30 · Proposed privacy boundary for frame buttons
+
+Keep manual browsing on the Pi. Back needs the ordered history of scheduled pictures and a local browsing position. Current clears that position. The playback implementation already updates that position without appending a history entry for a press. The simulator writes actions to its synthetic trace to demonstrate button behavior.
+
+For the hosted pilot, keep press timestamps, counts, browsed picture IDs and the browsing position off the server. Device health can be checked using the active library revision and last successful sync. Verify that a disconnected Back, Back, Current sequence works and reconnecting sends no browsing activity.
