@@ -2,6 +2,10 @@
 
 A private picture frame for a painter. It opens with her originals and can later show approved variations and stories. The Raspberry Pi is intended to keep displaying the collection through a network outage.
 
+## Run the simulated week
+
+From this checkout, run `python3 -m playback simulate` with Python 3.9 or newer. The [seven-day timeline](examples/seven-day-timeline.csv) shows each display change or hold, the selection reason and chapter position. The [playback guide](docs/playback.md) explains the synthetic inputs, trial schedule and journal.
+
 ## Artwork intake
 
 The [four-painting catalogue](pilot-manifest.json) records stable painting IDs, source revisions, cast and file checksums. Follow [pilot intake](docs/pilot-intake.md) to restore the exact originals from Downloads and reproduce the corrected references. LP03 is restricted to original playback and fidelity checks pending a daylight reshoot.
