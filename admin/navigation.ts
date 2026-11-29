@@ -18,12 +18,39 @@ history.replaceState({ ...history.state, studioEntry: entry }, '');
 history.scrollRestoration = 'manual';
 let request: AbortController | undefined;
 let saving = false;
-let shownPath = location.pathname;
+let shownUrl = new URL(location.href);
+const sameView = (url: URL) => url.pathname === shownUrl.pathname && url.search === shownUrl.search;
+
+function focusWithoutScrolling(element: HTMLElement) {
+  if (!element.hasAttribute('tabindex') && !(element instanceof HTMLAnchorElement)) element.tabIndex = -1;
+  element.focus({preventScroll: true});
+}
+
+function showAnchor(hash: string, onlyIfHidden: boolean): boolean {
+  const anchor = document.getElementById(hash.slice(1));
+  if (!anchor) return false;
+  const bounds = anchor.getBoundingClientRect();
+  if (onlyIfHidden && bounds.top < window.innerHeight && bounds.bottom > 0) return false;
+  focusWithoutScrolling(anchor);
+  anchor.scrollIntoView({behavior: 'instant'});
+  return true;
+}
+
+function pushEntry(url: URL, before: Position) {
+  positions.set(entry, before);
+  entry = crypto.randomUUID();
+  history.pushState({studioEntry: entry}, '', url);
+}
+
+function formUrl(form: HTMLFormElement): URL {
+  // A control named "action" takes precedence over form.action.
+  return new URL(form.getAttribute('action') || location.href, location.href);
+}
 
 function draftKey(field: HTMLTextAreaElement): string | undefined {
   const form = field.form;
   if (!form) return;
-  const key = new URL(form.action);
+  const key = formUrl(form);
   key.searchParams.delete('decision');
   const version = form.querySelector<HTMLInputElement>('[name=version]')?.value ?? '';
   return JSON.stringify([key.pathname, key.search, field.name, version]);
@@ -46,11 +73,10 @@ function restoreDrafts() {
 }
 
 async function visit(url: URL, mode: 'link' | 'save' | 'pop', options?: RequestInit,
-  submitted?: HTMLFormElement, trigger?: HTMLAnchorElement) {
+  discardDrafts?: HTMLFormElement, trigger?: HTMLAnchorElement) {
   request?.abort();
   const controller = new AbortController();
   request = controller;
-  const currentEntry = entry;
   const targetEntry = mode === 'pop' ? history.state?.studioEntry ?? crypto.randomUUID() : undefined;
   const main = document.querySelector<HTMLElement>('main')!;
   const focusedHref = trigger?.href;
@@ -68,26 +94,25 @@ async function visit(url: URL, mode: 'link' | 'save' | 'pop', options?: RequestI
       return;
     }
     rememberDrafts();
-    if (submitted) {
-      for (const field of submitted.querySelectorAll('textarea')) {
+    if (discardDrafts) {
+      for (const field of discardDrafts.querySelectorAll('textarea')) {
         const key = draftKey(field);
         if (key) drafts.delete(key);
       }
     }
     const before = position();
     const dest = new URL(response.url);
+    if (mode !== 'save') dest.hash = url.hash;
     const target = mode === 'pop' ? positions.get(targetEntry!) ?? { x: 0, y: 0 }
-      : dest.pathname === shownPath ? before : { x: 0, y: 0 };
+      : dest.pathname === shownUrl.pathname ? before : { x: 0, y: 0 };
     if (mode === 'link') {
-      positions.set(currentEntry, before);
-      entry = crypto.randomUUID();
-      history.pushState({studioEntry: entry}, '', dest);
+      pushEntry(dest, before);
     } else if (mode === 'save') {
       history.replaceState({studioEntry: entry}, '', dest);
     } else {
       entry = targetEntry!;
     }
-    shownPath = dest.pathname;
+    shownUrl = dest;
     main.replaceWith(body);
     document.title = next.title;
     const nav = document.querySelector('.masthead nav');
@@ -96,9 +121,9 @@ async function visit(url: URL, mode: 'link' | 'save' | 'pop', options?: RequestI
     restoreDrafts();
     const matchingLink = focusedHref && Array.from(document.links).find(link => link.href === focusedHref);
     const focus = matchingLink || (mode === 'save' && body.querySelector<HTMLElement>('[role=status]')) || body;
-    if (!focus.hasAttribute('tabindex') && !(focus instanceof HTMLAnchorElement)) focus.tabIndex = -1;
-    focus.focus({preventScroll: true});
+    focusWithoutScrolling(focus);
     window.scrollTo({left: target.x, top: target.y, behavior: 'instant'});
+    if (mode === 'link' && dest.hash) showAnchor(dest.hash, true);
     announce(mode === 'save' ? 'Saved.' : '', true);
   } catch (error) {
     if (controller.signal.aborted) return;
@@ -118,14 +143,22 @@ document.addEventListener('click', event => {
   if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
   const url = new URL(link.href);
   if (url.origin !== location.origin || !['/', '/timeline'].includes(url.pathname)) return;
-  if (url.hash && url.pathname === location.pathname && url.search === location.search) return;
   event.preventDefault();
-  if (!saving) void visit(url, 'link', undefined, undefined, link);
+  if (saving) return;
+  if (url.hash && sameView(url)) {
+    if (url.href !== location.href) pushEntry(url, position());
+    showAnchor(url.hash, false);
+    return;
+  }
+  const storyEditor = link.closest<HTMLFormElement>('form.chapter-form');
+  const discardStoryDraft = storyEditor && !url.searchParams.has('edit-story')
+    && url.searchParams.get('chapter') === shownUrl.searchParams.get('chapter');
+  void visit(url, 'link', undefined, discardStoryDraft ? storyEditor : undefined, link);
 });
 document.addEventListener('submit', async event => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post') return;
-  const url = new URL(form.action);
+  const url = formUrl(form);
   if (url.origin !== location.origin || !url.pathname.startsWith('/review/')) return;
   event.preventDefault();
   if (saving) return;
@@ -141,4 +174,14 @@ document.addEventListener('submit', async event => {
     saving = false;
   }
 });
-window.addEventListener('popstate', () => void visit(new URL(location.href), 'pop'));
+window.addEventListener('popstate', () => {
+  const url = new URL(location.href);
+  if (!sameView(url)) {
+    void visit(url, 'pop');
+    return;
+  }
+  request?.abort();
+  entry = history.state?.studioEntry ?? crypto.randomUUID();
+  const previous = positions.get(entry) ?? {x: 0, y: 0};
+  window.scrollTo({left: previous.x, top: previous.y, behavior: 'instant'});
+});

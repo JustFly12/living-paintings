@@ -26,8 +26,11 @@ test('review navigation preserves the document, scroll, unsaved notes and browse
     id: 'LP04', name: 'Synthetic painting', active_revision: 'r1', variations_allowed: true, personas: [],
     revisions: [{id: 'r1', original: asset, reference: asset}],
   }]}));
-  execFileSync('python3', ['-B', '-m', 'preparation', '--catalog', catalog, '--private-dir', privateDir, 'import',
-    image, '--painting', 'LP04', '--revision', 'r1', '--prompt-version', 'synthetic', '--model', 'synthetic'], {cwd: repo});
+  for (const position of ['1', '2']) {
+    execFileSync('python3', ['-B', '-m', 'preparation', '--catalog', catalog, '--private-dir', privateDir, 'import',
+      image, '--painting', 'LP04', '--revision', 'r1', '--prompt-version', 'synthetic', '--model', 'synthetic',
+      '--chapter', 'fixture-story', '--position', position], {cwd: repo});
+  }
   const server = spawn(process.execPath, ['admin/server.ts', '--catalog', catalog, '--private-dir', privateDir, '--port', '0'],
     {cwd: repo, stdio: ['ignore', 'pipe', 'inherit']});
   t.after(() => { server.kill(); });
@@ -56,6 +59,18 @@ test('review navigation preserves the document, scroll, unsaved notes and browse
   await page.waitForFunction(() => !location.search.includes('source=photo') &&
     document.querySelector('.source-tabs a[aria-current=page]')?.textContent === 'Reference');
   assert.equal(await field.inputValue(), 'Keep the stripes');
+  const secondMoment = page.locator('.queue-item').filter({hasText: 'Moment 2'});
+  await secondMoment.scrollIntoViewIfNeeded();
+  const comparisonScroll = await page.evaluate(() => window.scrollY);
+  await secondMoment.click();
+  await page.waitForURL(/#selected-painting$/, {timeout: 5000});
+  const comparison = await page.locator('#selected-painting').boundingBox();
+  assert.ok(comparison && comparison.y < 540 && comparison.y + comparison.height > 0);
+  assert.ok(Math.abs(await page.evaluate(() => window.scrollY) - comparisonScroll) <= 2);
+  assert.equal(await field.inputValue(), '');
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector('.detail-title h3')?.textContent?.includes('Moment 1'));
+  assert.equal(await field.inputValue(), 'Keep the stripes');
   const save = page.locator('form.decision-form button[value=approve]');
   await save.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
@@ -65,7 +80,26 @@ test('review navigation preserves the document, scroll, unsaved notes and browse
   assert.equal(await page.locator('textarea:visible').count(), 0);
   assert.equal(await page.locator('button[value=approve]:visible').count(), 0);
   assert.ok(await page.getByText('Keep the stripes', {exact: true}).first().isVisible());
-  assert.ok(await page.evaluate(() => window.scrollY) > 40);
+  const savedPosition = await page.evaluate(() => window.scrollY);
+  assert.ok(savedPosition > 40);
+  await page.locator('.skip-link').evaluate((link: HTMLAnchorElement) => link.click());
+  await page.waitForURL(/#content$/);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'content');
+  await page.goBack();
+  await page.waitForFunction(y => Math.abs(window.scrollY - y) <= 2, savedPosition);
+  await page.getByRole('link', { name: 'Whole story', exact: true }).click();
+  const addFeedback = page.getByRole('link', { name: 'Add story feedback' });
+  await addFeedback.click();
+  const storyNote = page.getByLabel('Feedback on the whole story');
+  await storyNote.fill('Discard this');
+  await page.getByRole('link', { name: 'Cancel', exact: true }).click();
+  await addFeedback.click();
+  assert.equal(await storyNote.inputValue(), '');
+  await storyNote.fill('Keep the story');
+  await page.getByRole('button', { name: 'Save story feedback' }).click();
+  await page.waitForURL(/story-saved=1/);
+  assert.equal(await storyNote.count(), 0);
+  assert.ok(await page.getByText('Keep the story', {exact: true}).isVisible());
   assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin);
   assert.deepEqual(errors, []);
 });
