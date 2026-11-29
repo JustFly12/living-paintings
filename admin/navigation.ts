@@ -3,9 +3,14 @@ type Position = { x: number; y: number };
 const positions = new Map<string, Position>();
 const drafts = new Map<string, string>();
 const position = (): Position => ({ x: window.scrollX, y: window.scrollY });
-const announce = (message: string) => {
+let messageTimer: number | undefined;
+const announce = (message: string, transient = false) => {
+  window.clearTimeout(messageTimer);
   const region = document.querySelector<HTMLElement>('#studio-message');
-  if (region) region.textContent = message;
+  if (region) {
+    region.textContent = message;
+    if (transient) messageTimer = window.setTimeout(() => { region.textContent = ''; }, 3500);
+  }
 };
 
 let entry = history.state?.studioEntry ?? crypto.randomUUID();
@@ -94,7 +99,7 @@ async function visit(url: URL, mode: 'link' | 'save' | 'pop', options?: RequestI
     if (!focus.hasAttribute('tabindex') && !(focus instanceof HTMLAnchorElement)) focus.tabIndex = -1;
     focus.focus({preventScroll: true});
     window.scrollTo({left: target.x, top: target.y, behavior: 'instant'});
-    announce(mode === 'save' ? 'Review saved.' : '');
+    announce(mode === 'save' ? 'Saved.' : '', true);
   } catch (error) {
     if (controller.signal.aborted) return;
     if (mode === 'pop') location.reload();
