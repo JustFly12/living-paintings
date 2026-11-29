@@ -16,6 +16,7 @@ Use the [LP04 baseline and LP02 chapter briefs](docs/content-pilot.md) for gener
 
 ## Project records
 
+- [Verified pilot status and next milestone](docs/status.md)
 - [Pilot plan and acceptance cases](2026-11-29-living-paintings.md)
 - [Design and workflow decisions](docs/decisions.md)
 - [Architecture, host discovery and storage budget](docs/architecture.md)

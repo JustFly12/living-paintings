@@ -12,8 +12,11 @@ The creator selected `~/evg-repoz/living-paintings` as the implementation checko
 | Artwork intake | GPT-6.1 Terra, medium | Inspect painted edges, reflections and composition during correction |
 | Offline selector and simulation | GPT-6.2 Sol, medium | Implement and test interacting rules, persistence and history |
 | Generated image intake and review CLI | GPT-6.2 Sol, low | Bounded local catalogue with retry and provenance checks |
+| Integration review | GPT-6.2 Astra, medium | Check preservation of source data, artwork approval and playback state across components. The review led to explicit approval checks and durable selection reasons. |
 
 Select the model again when assigning a new unit. Image-generation model selection will depend on the curator's review of fidelity, sequence continuity, review effort and cost.
+
+The coordinator integrated the changes, prepared the initial content briefs, ran independent checks and committed each unit. Future assignments below are starting choices.
 
 ## Planned assignments
 
