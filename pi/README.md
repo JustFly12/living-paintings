@@ -50,3 +50,59 @@ Verified on 29 November 2026 with macOS arm64, Node.js 22.23.3 and Python
 device-tree model, a fixed clock comparison and the OS-provided null device
 as a character-device fixture. On a Mac, expect a Pi identity warning and
 warnings for omitted device paths and the independent clock reference.
+
+## Activate a published snapshot locally
+
+Use Node.js 22.18 or newer in the 22.x line. Supply a complete revision
+directory from a local or mounted publication. Its basename is the SHA-256
+of its exact `index.json` bytes. Set `FRAME_DATA_ROOT` to a private writable
+directory on the Pi's local data volume. Sync and rollback verify the
+schedule timezone with Python 3.9 or newer and its installed timezone data.
+They use `python3` by default. Pass `--python "$FRAME_PYTHON"` to either
+command when playback uses a different executable.
+
+```sh
+SNAPSHOTS="$FRAME_DATA_ROOT/snapshots"
+node pi/sync.mts sync --source "$PUBLISHED_REVISION_DIR" --store "$SNAPSHOTS"
+node pi/sync.mts current --store "$SNAPSHOTS"
+node pi/sync.mts resolve --store "$SNAPSHOTS" --id "$IMAGE_ID"
+node pi/sync.mts rollback --store "$SNAPSHOTS"
+```
+
+`sync`, `current`, and `rollback` print the absolute path to the active
+`manifest.json`. Pass that path to the scheduler and give playback its
+own journal path. `resolve` checks the stored asset's SHA-256 and byte
+length before printing its local path. This works with image IDs from
+the playback journal even if they have since left the active manifest.
+
+```sh
+MANIFEST="$(node pi/sync.mts current --store "$SNAPSHOTS")" &&
+  python3 -m playback tick --manifest "$MANIFEST" \
+    --db "$FRAME_DATA_ROOT/playback.sqlite" --at "$SLOT_TIMESTAMP"
+```
+
+Sync checks the index and manifest digests, approval, schedule references,
+image IDs, byte counts and all image hashes. A SQLite transaction records
+the current and preceding verified revisions and historical image bindings.
+Sync stages each revision on the destination volume before activation.
+A failed or interrupted transfer leaves the last activation visible. A
+retry clears abandoned staging directories and can repair a damaged local
+copy from a complete publication. Reusing the active revision returns the
+same path when its local files still verify. Rollback verifies the previous
+revision before activation. The journal stays at its own path throughout.
+
+Use a new image ID when pixel bytes change. The store binds every activated
+ID to its original bytes, including IDs from older revisions. Keep
+`snapshots.sqlite` and the `revisions/` directory together. Completed installs
+stay on disk for historical image resolution, and disk use grows with
+publications. Budget for the installed collection and another full revision
+during sync. This local flow uses the supplied directory as its source.
+It can be exercised without a Pi or network connection.
+
+Commands return 1 for an operational failure and 2 for invalid arguments.
+Node 22 may emit an experimental SQLite warning on stderr. To run the
+synthetic sync tests from the checkout:
+
+```sh
+node --test pi/sync.test.mts
+```
