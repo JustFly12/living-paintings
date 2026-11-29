@@ -2,6 +2,10 @@
 
 A private picture frame for a painter. It opens with her originals and can later show approved variations and stories. The Raspberry Pi is intended to keep displaying the collection through a network outage.
 
+## Review the generated pilot artwork
+
+From this checkout run `npm --prefix admin start` and open the [local curator studio](http://127.0.0.1:4177/). The [first review register](docs/generation/review.md) links the nine candidates and their exact generation records. The [Pi preflight](pi/README.md) checks the chosen data volume and runtime before a hardware rehearsal.
+
 ## Run the simulated week
 
 From this checkout, run `python3 -m playback simulate` with Python 3.9 or newer. The [seven-day timeline](examples/seven-day-timeline.csv) shows each display change or hold, the selection reason and chapter position. The [playback guide](docs/playback.md) explains the synthetic inputs, trial schedule and journal.

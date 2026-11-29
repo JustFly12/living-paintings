@@ -1,6 +1,6 @@
 # First generation and review session
 
-These briefs are ready for generation. The references are private, and each resulting image needs a curator decision before it enters the library.
+The first generation pass produced nine pending candidates. Each master needs a curator decision before publication. [Candidate comparisons and generation records](generation/review.md)
 
 ## LP04 · Card Table
 

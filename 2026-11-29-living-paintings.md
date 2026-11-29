@@ -44,6 +44,8 @@
 
 ## 2. Build the content workflow
 
+Verified on 29 November 2026. Five LP04 variations, three sequential LP02 chapter frames and one independent bedtime image are available for curator review. [Open the review register](docs/generation/review.md). The curatorial acceptance cases below remain open until reviewed.
+
 - [ ] For each work, record its visible entities, internal names, description, optional artist note, details to preserve and whether variations are allowed. Allow originals-only abstract works. Analyse photos independently, then reconcile names across the collection before writing shared scenarios.
 - [ ] Run the existing §12 prompt on LP04 as the baseline: one source, five separate mixed variations. Compare each with the corrected original. Reject invented fingers, newly legible card lettering, altered framing or a generic finish. Preserve ambiguous brushwork. Keep originals independently eligible for display.
 - [ ] Write a short scenario for LP02 and generate its moments in sequence. Example for testing: Lime approaches the board, disappears under it, then reappears beside Amber. Reference the original for each image and use the shared character descriptions for continuity. Review this as a chapter. Also prepare one eligible sleeping scene for the evening test.

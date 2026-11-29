@@ -31,3 +31,14 @@ The coordinator integrated the changes, prepared the initial content briefs, ran
 ## 2026-11-29 · Local pilot and hosting target
 
 Use local files for intake and offline simulation while the earlier admin checkout is being located. Target one Hetzner origin when the private access route, authentication and backup destination are ready. See the [architecture record](architecture.md).
+
+## 2026-11-29 · Generation, review and TypeScript
+
+Use TypeScript for new application and Pi tooling. The curator studio runs on the Mac through Node.js and shares the existing SQLite catalogue with preparation. Node runs the TypeScript source directly. Existing Python intake and playback tools remain operational.
+
+| Task | Model | Reason |
+| --- | --- | --- |
+| Five LP04 variations, three LP02 chapter frames and bedtime | OpenAI ImageGen, built-in | Reference-guided painting edits. Use the original for every image and the preceding frame for chapter continuity. The underlying revision was unavailable. |
+| Comparative inspection | GPT-6.1 Terra, medium | Compare pose, colour, crop, brushwork and visible personas across sources and candidates |
+| Local review UI | GPT-6.2 Sol, high | Integrate private media, existing SQLite decisions, human review and browser behaviour |
+| Pi preflight | GPT-6.2 Sol, medium | Implement and test bounded offline checks without hardware access |
