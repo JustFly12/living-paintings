@@ -23,6 +23,10 @@ python3 -m playback simulate | cmp - examples/seven-day-timeline.csv
 
 The real scheduler displayed a synthetic original from the first revision. When a required file was withheld from the second revision and the publication directory was disconnected, the previous revision still served the next slot. After retry, the new image displayed. Back resolved the exact earlier bytes. Rolling back the active revision left the playback journal intact. [Run the integration test](../snapshot/offline.test.mts)
 
+## Verified studio review · 30 November 2026
+
+All nine generation receipts have an image-specific intent. Chrome checks in a disposable catalogue verified the three ordered Mermaid previews, saved chapter feedback, preservation of individual decisions, history filtering, browser Back and Forward, and the narrow-screen history layout. The sample week has 35 events. Its thumbnails identify illustrative scenes and original-reference fallbacks. Eleven studio integration tests, 33 Python tests and 39 Pi and snapshot tests passed. [Use the studio](../admin/README.md)
+
 ## Work that can proceed during artwork review
 
 The curator decides which generated masters become eligible for the real frame. The private studio shows the current decision for each of the nine images. [Open the local curator studio](../admin/README.md).
