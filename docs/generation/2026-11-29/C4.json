@@ -1,0 +1,28 @@
+{
+  "review_label": "C4",
+  "title": "The last trick",
+  "painting_id": "LP04",
+  "source_revision": "r1",
+  "primary_reference_sha256": "b4dc177c2376ece362448f924582d4cab3efbe0d51e69f5cbc90f07096c40bea",
+  "continuity_reference_master_sha256": null,
+  "generator": "OpenAI ImageGen (built-in)",
+  "model_version": null,
+  "prompt": "Use this exact original Card Table painting as the primary image to edit. Return one full-bleed portrait 3:4 painting, retaining the precise crop and figures at the edges, upper turquoise sleeves, blue-and-white and magenta-orange stripes, olive shapes, loose painted card markings, abbreviated anatomy and tooth of the canvas. Preserve the unpolished hand-painted style and the way the artist suggests fingers. No newly legible lettering, crisp anatomy, added text, border, collage, window or expansion of the space. Make another genuinely distinct moment inside this painting. Cold clear winter dusk, the trick has just been gathered into a small overlapping packet under the upper player. Show a sliver of warm candlelight from just outside the picture, warm coral lights and plum shadows. Maintain the framing and the lower hand's silhouette.",
+  "candidate_id": "bd380ae5b51e3f06393225a03f7af36a07a82339bfb376b9e9095450ce2f0e8e",
+  "master_sha256": "2fcc521b0fc404a1737b8d9dae9e059b2cfc27620f8412a873ddc658f37f0a09",
+  "width": 1086,
+  "height": 1448,
+  "personas": [
+    "LP04:blue-sleeves",
+    "LP04:dealer"
+  ],
+  "context_tags": [
+    "clear",
+    "evening",
+    "winter"
+  ],
+  "deliberate_easter_egg": false,
+  "chapter": null,
+  "position": null,
+  "decision_at_import": "pending"
+}
