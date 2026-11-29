@@ -71,6 +71,10 @@ slots. Pick a day to show its events, or choose **All days** for the full week. 
 
 Within artwork review and within history, switching views updates the page in place. Browser Back and Forward restore earlier views. A draft survives switching between the reference and source photograph in the same tab.
 
+## Back up and restore curator data
+
+Follow the [local recovery guide](recovery.md) to preserve the catalogue, review decisions, schedule and prepared frame revisions, and verify them in a fresh studio directory.
+
 ## Verify with a separate catalogue
 
 ```sh

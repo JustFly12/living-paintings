@@ -7,13 +7,13 @@ import {
 import { basename, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { parseArgs, promisify } from 'node:util';
-import { object, string, validateManifest } from '../snapshot/manifest.mts';
+import {
+  checkManifest, digest, digestPattern, parseJSON, readIndex, requireValue, sha256, type IndexAsset,
+} from '../snapshot/index.mts';
 
-type IndexAsset = { id: string; sha256: string; bytes: number };
 type Snapshot = { revision: string; directory: string };
 type State = { current: Snapshot; previous: Snapshot | null };
 
-const digestPattern = /^[0-9a-f]{64}$/;
 const stagingPrefix = '.staging-';
 const databaseName = 'snapshots.sqlite';
 const run = promisify(execFile);
@@ -21,51 +21,6 @@ const usage = 'Usage: node pi/sync.mts sync --source <revision-directory> --stor
   + '       node pi/sync.mts rollback --store <local-store> [--python <executable>]\n'
   + '       node pi/sync.mts current --store <local-store>\n'
   + '       node pi/sync.mts resolve --store <local-store> --id <image-id>';
-
-function requireValue(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new Error(message);
-}
-
-function digest(value: unknown, name: string): string {
-  const hash = string(value, name);
-  requireValue(hash.length === 64 && digestPattern.test(hash), `Invalid ${name} SHA256`);
-  return hash;
-}
-
-function sha256(bytes: Buffer) {
-  return createHash('sha256').update(bytes).digest('hex');
-}
-
-function parseJSON(bytes: Buffer): unknown {
-  return JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
-}
-
-function readIndex(bytes: Buffer): { manifestSha256: string; assets: Map<string, IndexAsset> } {
-  const index = object(parseJSON(bytes), 'index', ['schema', 'manifestSha256', 'assets']);
-  requireValue(index.schema === 1, 'Unsupported index schema');
-  const assets = new Map<string, IndexAsset>();
-  requireValue(Array.isArray(index.assets), 'Invalid index assets');
-  for (const value of index.assets) {
-    const asset = object(value, 'index asset', ['id', 'sha256', 'bytes']);
-    const id = string(asset.id, 'index asset ID');
-    const hash = digest(asset.sha256, `index asset ${id}`);
-    requireValue(typeof asset.bytes === 'number' && Number.isSafeInteger(asset.bytes) && asset.bytes >= 0,
-      `Invalid byte length for index asset ${id}`);
-    requireValue(!assets.has(id), `Duplicate index asset ID ${id}`);
-    assets.set(id, { id, sha256: hash, bytes: asset.bytes });
-  }
-  return { manifestSha256: digest(index.manifestSha256, 'index manifest hash'), assets };
-}
-
-function checkManifest(bytes: Buffer, indexAssets: Map<string, IndexAsset>) {
-  const { manifest, assets } = validateManifest(parseJSON(bytes));
-  for (const asset of assets.values()) {
-    requireValue(asset.approved === true, `Asset ${asset.id} must be approved`);
-  }
-  requireValue(assets.size === indexAssets.size && [...assets.keys()].every((id) => indexAssets.has(id)),
-    'Index and manifest asset IDs differ');
-  return string(object(manifest.schedule, 'schedule').timezone, 'schedule timezone');
-}
 
 async function checkPlaybackTimezone(python: string, timezone: string) {
   try {

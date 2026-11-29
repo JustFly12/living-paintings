@@ -37,6 +37,8 @@ The four supplied photos total 15,565,886 bytes. At that mean size, 200 source p
 
 ## Recovery rehearsal for the hosted design
 
+The [local curator recovery guide](../admin/recovery.md) covers a separate studio backup and restore on the Mac. The hosted procedure below also covers service configuration, off-host storage and authenticated device recovery.
+
 1. Put the service in maintenance mode and finish outstanding writes. Make a consistent SQLite backup and capture private files, published manifests, deployment configuration and secret material from the same recovery point. Store secrets separately with restricted access.
 2. Copy to the selected encrypted off-host destination. Record checksums and revision IDs. A second folder on the Hetzner root disk cannot cover host loss.
 3. Restore into a disposable directory and separate database. Run SQLite integrity checks, resolve each published manifest reference and compare each asset’s byte length and hash. Authenticate a test device and fetch the restored revision.
