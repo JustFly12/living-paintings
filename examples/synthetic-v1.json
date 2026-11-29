@@ -24,39 +24,39 @@
   "assets": [
     {
       "id": "LP01-original", "painting_id": "LP01",
-      "label": "SYNTHETIC | Forest Clearing original placeholder", "kind": "original"
+      "label": "SYNTHETIC | Forest Clearing original placeholder", "kind": "original", "approved": true
     },
     {
       "id": "LP01-rain", "painting_id": "LP01", "weather": ["rain"],
-      "label": "SYNTHETIC | Rain in the Forest Clearing", "kind": "variation"
+      "label": "SYNTHETIC | Rain in the Forest Clearing", "kind": "variation", "approved": true
     },
     {
       "id": "LP01-egg", "painting_id": "LP01", "egg": true, "periods": ["day"],
-      "label": "SYNTHETIC | Forest Clearing with an Easter egg", "kind": "variation"
+      "label": "SYNTHETIC | Forest Clearing with an Easter egg", "kind": "variation", "approved": true
     },
     {
       "id": "LP02-original", "painting_id": "LP02", "personas": ["Maris"],
-      "label": "SYNTHETIC | Mermaid at Sunset original placeholder", "kind": "original"
+      "label": "SYNTHETIC | Mermaid at Sunset original placeholder", "kind": "original", "approved": true
     },
     {
       "id": "LP02-chapter-1", "painting_id": "LP02", "personas": ["Maris", "Lime"],
-      "label": "SYNTHETIC | Lime approaches the board", "kind": "story"
+      "label": "SYNTHETIC | Lime approaches the board", "kind": "story", "approved": true
     },
     {
       "id": "LP02-chapter-2", "painting_id": "LP02", "personas": ["Maris"],
-      "label": "SYNTHETIC | Lime slips under the board", "kind": "story"
+      "label": "SYNTHETIC | Lime slips under the board", "kind": "story", "approved": true
     },
     {
       "id": "LP02-chapter-3", "painting_id": "LP02", "personas": ["Lime", "Amber"],
-      "label": "SYNTHETIC | Lime reappears beside Amber", "kind": "story"
+      "label": "SYNTHETIC | Lime reappears beside Amber", "kind": "story", "approved": true
     },
     {
       "id": "LP02-sleep", "painting_id": "LP02", "periods": ["evening"], "personas": ["Maris"],
-      "label": "SYNTHETIC | Mermaid at Sunset sleeping version", "kind": "sleep"
+      "label": "SYNTHETIC | Mermaid at Sunset sleeping version", "kind": "sleep", "approved": true
     },
     {
       "id": "LP03-original", "painting_id": "LP03",
-      "label": "SYNTHETIC | Outstretched Figure original placeholder", "kind": "original"
+      "label": "SYNTHETIC | Outstretched Figure original placeholder", "kind": "original", "approved": true
     }
   ]
 }

@@ -1,10 +1,10 @@
 [
   {
     "id": "LP04-original", "painting_id": "LP04", "periods": ["day"],
-    "label": "SYNTHETIC | Card Table original placeholder", "kind": "original"
+    "label": "SYNTHETIC | Card Table original placeholder", "kind": "original", "approved": true
   },
   {
     "id": "LP04-morning", "painting_id": "LP04", "periods": ["morning"],
-    "label": "SYNTHETIC | Card Table morning variation", "kind": "variation"
+    "label": "SYNTHETIC | Card Table morning variation", "kind": "variation", "approved": true
   }
 ]

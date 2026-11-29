@@ -1,4 +1,6 @@
+import json
 import random
+import sqlite3
 import tempfile
 import unittest
 from collections import Counter
@@ -7,7 +9,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from playback.scheduler import Asset, Forecast, Journal, Manifest, Schedule, Slot, choose_next
+from playback.scheduler import Asset, Forecast, Journal, Manifest, Schedule, Slot, choose_next, load_manifest
 
 
 def moment(value):
@@ -28,8 +30,8 @@ class SchedulerTests(unittest.TestCase):
         self.journal = Journal(self.db)
         self.addCleanup(self.journal.close)
         self.schedule = Schedule("Europe/Prague", (Slot("08:00", "morning"),))
-        self.original = Asset("original", "LP01", "Original", "original")
-        self.normal = Asset("normal", "LP01", "Neutral", "variation")
+        self.original = Asset("original", "LP01", "Original", "original", approved=True)
+        self.normal = Asset("normal", "LP01", "Neutral", "variation", approved=True)
 
     def manifest(self, *assets, **changes):
         return replace(Manifest("v1", self.schedule, assets), **changes)
@@ -43,6 +45,39 @@ class SchedulerTests(unittest.TestCase):
         result = tick(self.journal, self.manifest(self.normal), 1)
         self.assertEqual(result.action, "hold")
         self.assertEqual(result.history_count, 0)
+
+    def test_manifest_requires_true_boolean_approval_to_select_asset(self):
+        sample = Path(__file__).resolve().parents[1] / "examples/synthetic-v1.json"
+        path = self.db.parent / "manifest.json"
+        data = json.loads(sample.read_text())
+        asset = data["assets"][0]
+        data["assets"] = [asset]
+        asset.pop("approved", None)
+        for value in (None, False, "false", True):
+            with self.subTest(approval=value):
+                if value is not None:
+                    asset["approved"] = value
+                path.write_text(json.dumps(data))
+                if isinstance(value, str):
+                    with self.assertRaises(ValueError):
+                        load_manifest(path)
+                    continue
+                library = load_manifest(path)
+                choice = choose_next(Slot("08:00", "morning"),
+                                     moment("2026-12-06T08:00:00+01:00"), library)
+                self.assertEqual(choice.image is not None, value is True)
+
+    def test_upgrades_history_and_retains_reason_after_restart(self):
+        path = self.db.parent / "legacy.sqlite3"
+        with sqlite3.connect(path) as legacy:
+            legacy.execute("CREATE TABLE history (seq INTEGER PRIMARY KEY, slot_key TEXT UNIQUE, "
+                           "image_id TEXT, painting_id TEXT, label TEXT)")
+            legacy.execute("INSERT INTO history VALUES (1, 'older', 'old', 'LP01', 'Earlier')")
+        with Journal(path) as journal:
+            reason = tick(journal, self.manifest(self.original), 1).reason
+        with Journal(path) as restarted:
+            reasons = [row[0] for row in restarted.db.execute("SELECT reason FROM history ORDER BY seq")]
+            self.assertEqual(reasons, [None, reason])
 
     def test_duplicate_tick_after_restart_keeps_one_history_entry(self):
         manifest = self.manifest(self.original)
@@ -98,7 +133,7 @@ class SchedulerTests(unittest.TestCase):
 
     def test_recovering_at_next_slot_does_not_advance_missed_chapter_moments(self):
         self.schedule = replace(self.schedule, story_days={1: "sea"})
-        stills = tuple(Asset(f"frame-{n}", "LP02", f"Frame {n}", "story") for n in range(1, 4))
+        stills = tuple(Asset(f"frame-{n}", "LP02", f"Frame {n}", "story", approved=True) for n in range(1, 4))
         manifest = self.manifest(*stills, chapters={"sea": tuple(asset.id for asset in stills)})
         first = tick(self.journal, manifest, 1)
         self.assertEqual((first.image_id, first.story_position), ("frame-1", "sea 1/3"))
@@ -113,7 +148,7 @@ class SchedulerTests(unittest.TestCase):
             self.schedule, story_days={1: "sea"},
             away=((moment("2026-12-02T00:00:00+01:00"), moment("2026-12-03T08:00:00+01:00")),),
         )
-        stills = tuple(Asset(f"frame-{n}", "LP02", f"Frame {n}", "story") for n in range(1, 4))
+        stills = tuple(Asset(f"frame-{n}", "LP02", f"Frame {n}", "story", approved=True) for n in range(1, 4))
         first = self.manifest(*stills, chapters={"sea": ("frame-1", "frame-2", "frame-3")})
         updated = replace(first, version="v2", egg_target=1.0, chapters={"sea": ("frame-3", "frame-2")})
         tick(self.journal, first, 1)
@@ -126,8 +161,8 @@ class SchedulerTests(unittest.TestCase):
 
     def test_unavailable_next_chapter_image_holds_until_it_returns(self):
         self.schedule = replace(self.schedule, story_days={1: "sea"})
-        first = Asset("first", "LP02", "First", "story")
-        second = Asset("second", "LP02", "Second", "story")
+        first = Asset("first", "LP02", "First", "story", approved=True)
+        second = Asset("second", "LP02", "Second", "story", approved=True)
         manifest = self.manifest(first, second, chapters={"sea": ("first", "second")})
         tick(self.journal, manifest, 1)
         reduced = replace(manifest, version="v2", assets=(first, replace(second, available=False)))
@@ -139,7 +174,7 @@ class SchedulerTests(unittest.TestCase):
 
     def test_fresh_matching_forecast_can_trigger_story_independently_of_weekday(self):
         self.schedule = replace(self.schedule, weather_chapter="sea")
-        frames = (Asset("first", "LP02", "First", "story"), Asset("second", "LP02", "Second", "story"))
+        frames = (Asset("first", "LP02", "First", "story", approved=True), Asset("second", "LP02", "Second", "story", approved=True))
         forecast = Forecast(moment("2026-12-01T06:00:00+01:00"),
                             {"2026-12-01": "rain", "2026-12-02": "rain", "2026-12-03": "rain"})
         result = tick(self.journal, self.manifest(*frames, chapters={"sea": ("first", "second")}),
@@ -162,7 +197,7 @@ class SchedulerTests(unittest.TestCase):
         self.schedule = replace(self.schedule, slots=(
             Slot("08:00", "morning", fixed_image="original"), Slot("20:00", "evening", bedtime=True),
         ))
-        sleep = Asset("sleep", "LP02", "Sleeping", "sleep")
+        sleep = Asset("sleep", "LP02", "Sleeping", "sleep", approved=True)
         manifest = self.manifest(self.original, sleep)
         tick(self.journal, manifest, 1)
         self.assertEqual(tick(self.journal, manifest, 1, "20:00").action, "hold")

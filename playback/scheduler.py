@@ -21,8 +21,12 @@ class Asset:
     weather: tuple[str, ...] = ()
     personas: tuple[str, ...] = ()
     egg: bool = False
-    approved: bool = True
+    approved: bool = False
     available: bool = True
+
+    def __post_init__(self) -> None:
+        if type(self.approved) is not bool or type(self.available) is not bool:
+            raise ValueError("Asset approval and availability must use JSON booleans")
 
 
 @dataclass(frozen=True)
@@ -264,7 +268,8 @@ class Journal:
                 slot_key TEXT NOT NULL UNIQUE,
                 image_id TEXT NOT NULL,
                 painting_id TEXT NOT NULL,
-                label TEXT NOT NULL
+                label TEXT NOT NULL,
+                reason TEXT
             );
             CREATE TABLE IF NOT EXISTS playback (
                 singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
@@ -277,6 +282,12 @@ class Journal:
             );
             INSERT OR IGNORE INTO playback (singleton) VALUES (1);
         """)
+        # Older journals predate reason capture. Preserve their history as recorded.
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            columns = {row["name"] for row in self.db.execute("PRAGMA table_info(history)")}
+            if "reason" not in columns:
+                self.db.execute("ALTER TABLE history ADD COLUMN reason TEXT")
 
     def __enter__(self) -> Journal:
         return self
@@ -353,8 +364,8 @@ class Journal:
                     return self._result("current", f"{choice.reason}; returned from browsing", local)
                 return self._result("hold", f"{choice.reason}; image already scheduled", local)
             stored = self.db.execute(
-                "INSERT INTO history (slot_key, image_id, painting_id, label) VALUES (?, ?, ?, ?)",
-                (key, image.id, image.painting_id, image.label),
+                "INSERT INTO history (slot_key, image_id, painting_id, label, reason) VALUES (?, ?, ?, ?, ?)",
+                (key, image.id, image.painting_id, image.label, choice.reason),
             )
             self.db.execute("UPDATE playback SET current_seq = ?, browse_seq = NULL", (stored.lastrowid,))
             return self._result("display", choice.reason, local)
