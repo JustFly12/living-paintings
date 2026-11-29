@@ -54,6 +54,14 @@ After saving, use **Edit story feedback** to revise it. The SQLite catalogue
 stores one note per painting and chapter. Saving it leaves each candidate's
 decision and note as recorded. If an edit conflicts, open the latest feedback.
 
+## Schedule pictures
+
+Open [Schedule](http://127.0.0.1:4177/schedule) and choose a Prague calendar date. Ordinary weekdays use the weekday default. Saturdays, Sundays and Czech public holidays use the weekend/holiday default. Both start with automatic slots at 08:00, 13:00 and 20:00. The public holiday calendar runs locally and includes Good Friday and Easter Monday. [Czech holiday calendar law](https://e-sbirka.gov.cz/sb/2000/245)
+
+Edit a default to change all dates that inherit it, or change a single day to give that date its own schedule. Each slot accepts an automatic selection or a particular picture. Remove every slot to leave a date empty. Restore the default to resume inheritance. The picker includes available corrected originals and approved generated pictures. Feedback and rejected pictures stay private to the review catalogue.
+
+Save edits and choose **Prepare frame library** to build a revision under `private/revisions/`. Preparation rechecks the eligibility and bytes of each picture. To deliver that revision to a local device store, follow the [Pi sync instructions](../pi/README.md#activate-a-published-snapshot-locally). The editor stores its configuration in `private/schedule.sqlite3`. A prepared revision carries the schedule and eligible images. The device keeps its own playback history and handles Back and Current locally.
+
 ## Timeline
 
 [Playback timeline](http://127.0.0.1:4177/timeline) displays the checked-in

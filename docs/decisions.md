@@ -59,8 +59,14 @@ The generation receipts supply the intended scene and any deliberate Easter egg.
 
 GPT-6.2 Sol at medium effort handled individual decisions, intent and history previews. GPT-6.2 Sol at high effort handled story feedback and its independent write path.
 
-## 2026-11-30 · Proposed privacy boundary for frame buttons
+## 2026-11-30 · Local-only frame browsing
 
 Keep manual browsing on the Pi. Back needs the ordered history of scheduled pictures and a local browsing position. Current clears that position. The playback implementation already updates that position without appending a history entry for a press. The simulator writes actions to its synthetic trace to demonstrate button behavior.
 
-For the hosted pilot, keep press timestamps, counts, browsed picture IDs and the browsing position off the server. Device health can be checked using the active library revision and last successful sync. Verify that a disconnected Back, Back, Current sequence works and reconnecting sends no browsing activity.
+Confirmed by the creator on 30 November. For the hosted pilot, keep press timestamps, counts, browsed picture IDs and the browsing position off the server. Device health can be checked using the active library revision and last successful sync. Verify that a disconnected Back, Back, Current sequence works and reconnecting sends no browsing activity.
+
+## 2026-11-30 · Editable schedules and library preparation
+
+A date-specific schedule takes precedence over its default. An empty day intentionally holds the frame. Saving updates the studio’s private configuration. Preparing a revision creates the private library the device can sync. The schedule editor and private library publisher use the same eligible artwork IDs. Preparation rechecks the source bytes and review state. A date override stores the full day so later changes to a default do not silently change an edited date.
+
+GPT-6.2 Sol at medium effort implemented calendar classification and transactional storage. GPT-6.2 Sol at high effort implemented the editor and offline playback compatibility in parallel. The coordinator integrated private library preparation, browser navigation and end-to-end verification.

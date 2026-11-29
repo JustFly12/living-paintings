@@ -6,6 +6,10 @@ A private picture frame for a painter. It opens with her originals and can later
 
 From this checkout run `npm --prefix admin start` and open the [local curator studio](http://127.0.0.1:4177/). The [first review register](docs/generation/review.md) links the nine candidates and their exact generation records. The [Pi preflight](pi/README.md) checks the chosen data volume and runtime before a hardware rehearsal.
 
+## Set the picture schedule
+
+Open the local [Schedule](http://127.0.0.1:4177/schedule) to edit weekday and weekend/holiday defaults or choose pictures and times for a single date. **Prepare frame library** saves a private revision for the Pi. [Studio instructions](admin/README.md#schedule-pictures)
+
 ## Rehearse snapshot publication and offline sync
 
 Use a disposable catalogue to exercise the publisher and device without reviewing any real artwork. [Snapshot rehearsal and commands](snapshot/README.md)

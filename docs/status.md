@@ -27,10 +27,10 @@ The real scheduler displayed a synthetic original from the first revision. When 
 
 All nine generation receipts have an image-specific intent. Chrome checks in a disposable catalogue verified the three ordered Mermaid previews, saved chapter feedback, preservation of individual decisions, history filtering, browser Back and Forward, and the narrow-screen history layout. The sample week has 35 events. Its thumbnails identify illustrative scenes and original-reference fallbacks. Eleven studio integration tests, 33 Python tests and 39 Pi and snapshot tests passed. [Use the studio](../admin/README.md)
 
-## Work that can proceed during artwork review
+## Reviewed library and editable schedule · 30 November 2026
 
-The curator decides which generated masters become eligible for the real frame. The private studio shows the current decision for each of the nine images. [Open the local curator studio](../admin/README.md).
+The first nine image reviews are complete. The local studio prepared a private revision from the four corrected originals and the approved artwork. A disposable device store verified every asset hash, ran nine scheduled changes against the prepared library, and handled Back, Back and Current before syncing again. The review decisions and private files stay on this Mac.
 
-A curator may already select a corrected original for a local snapshot independently of generated-image review. Engineers can use synthetic artwork to test publication, activation, outages, rollback and playback history. The [Pi preflight](../pi/README.md) is also ready for a bench run when hardware is available. Tested commands and the remaining transport work are listed in the [snapshot guide](../snapshot/README.md).
+The studio, snapshot validator and offline scheduler support weekday and Czech weekend/holiday schedules and whole-day overrides. Headless Chrome exercised preview, save, preparation and restore-default. The integrated suites passed 22 studio tests, one Chrome workflow, 38 Python tests and 42 Pi/snapshot tests. [Open the schedule](http://127.0.0.1:4177/schedule) · [Studio guide](../admin/README.md#schedule-pictures)
 
 Hosted admin, authenticated snapshot delivery, a verified off-host restore, and the physical Pi, panel and buttons remain open. The captured timeline uses synthetic assets. A physical week and a network interruption during real sync still need separate evidence. The [implementation checklist](../2026-11-29-living-paintings.md) tracks those gates.
