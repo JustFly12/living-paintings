@@ -7,6 +7,7 @@ export type Event = {
   outcome: string;
   imageId: string;
   display: string;
+  synthetic: boolean;
   reason: string;
   story: string;
   mode: Mode;
@@ -61,6 +62,7 @@ export function loadTimeline(path: string): Event[] {
   return records.map((row) => {
     const [time, version, outcome, imageId, display, reason, story] = row;
     if (row.length !== header.length || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}[+-]\d{2}:\d{2}$/.test(time)) throw new Error('Invalid timeline row');
-    return { time, version, outcome, imageId, display: display.replace(/^SYNTHETIC \| /, ''), reason, story, mode: modeFor(outcome, reason) };
+    const synthetic = display.startsWith('SYNTHETIC | ') || version.startsWith('synthetic-');
+    return { time, version, outcome, imageId, display: display.replace(/^SYNTHETIC \| /, ''), synthetic, reason, story, mode: modeFor(outcome, reason) };
   });
 }

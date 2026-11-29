@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +20,7 @@ let origin: string;
 let second: string;
 let tenth: string;
 let sleeping: string;
+const approach = 'b78bcefab1ff9e3b047f831404b7c7bca9f8a9e3cb4a62ecc7cd599910077eaf';
 
 function preparation(...args: string[]) {
   return JSON.parse(execFileSync('python3', ['-m', 'preparation', '--catalog', catalog, '--private-dir', privateDir, ...args], {
@@ -61,6 +63,7 @@ before(async () => {
     revisions: [{ id: 'r1', original: asset, reference, quality_notes: 'Fixture light' }],
   });
   await writeFile(catalog, JSON.stringify({ schema_version: 1, paintings: [
+    artwork('LP01', 'Forest Clearing', true),
     artwork('LP02', 'Mermaid at Sunset', true),
     artwork('LP03', 'Original Only', false),
     artwork('LP04', 'Escaped Source', true, { ...asset, path: 'private/escaped.png' }),
@@ -69,6 +72,11 @@ before(async () => {
   tenth = preparation(...args, '--chapter', 'under-the-board', '--position', '10').id;
   second = preparation(...args, '--chapter', 'under-the-board', '--position', '2').id;
   sleeping = preparation(...args, '--tag', 'bedtime').id;
+  const moment = preparation(...args, '--chapter', 'under-the-board', '--position', '1').id;
+  // Give a synthetic image the receipt’s ID in the disposable catalogue.
+  const db = new DatabaseSync(join(privateDir, 'preparation', 'review.sqlite3'));
+  db.prepare('UPDATE candidates SET id = ? WHERE id = ?').run(approach, moment);
+  db.close();
   origin = await launch();
 });
 
@@ -187,4 +195,45 @@ test('shows the saved synthetic week with schedule modes and outcomes', async ()
   }
   assert.match(html, /Lime reappears beside Amber/);
   assert.equal((await fetch(`${origin}/timeline`, { method: 'POST', headers: { Origin: origin } })).status, 405);
+});
+
+test('filters timeline sections by day and links back to all days', async () => {
+  const all = await page('/timeline');
+  assert.match(all, /href="\/timeline\?day=2026-12-02"/);
+  assert.equal([...all.matchAll(/id="day-\d{4}-\d{2}-\d{2}"/g)].length, 7);
+  const absent = await page('/timeline?day=1900-01-01');
+  assert.match(absent, /href="\/timeline" aria-current="page">All days<\/a>/);
+
+  const filtered = await page('/timeline?day=2026-12-02');
+  assert.match(filtered, /href="\/timeline\?day=2026-12-02" aria-current="page"/);
+  assert.match(filtered, /href="\/timeline">All days<\/a>/);
+  assert.deepEqual([...filtered.matchAll(/id="day-([\d-]+)"/g)].map((match) => match[1]), ['2026-12-02']);
+  assert.match(filtered, /Lime approaches the board/);
+  assert.doesNotMatch(filtered, /Lime reappears beside Amber/);
+});
+
+test('identifies timeline illustrations and keeps the displayed image on holds', async () => {
+  const day = await page('/timeline?day=2026-12-02');
+  const source = '/media/source/LP01/r1/reference?size=thumb';
+  const master = `/media/master/${approach}?size=thumb`;
+  const events = day.match(/<li class="event [\s\S]*?<\/li>/g) ?? [];
+  assert.equal(events.length, 6);
+  assert.match(events[0], /Representative chapter image/);
+  assert.match(events[1], /Original reference only/);
+  assert.match(events[1], /Rain in the Forest Clearing/);
+  assert.deepEqual(events.map((event) => event.match(/<img[^>]*src="([^"]+)"/)?.[1]), [master, source, source, source, master, master]);
+  for (const url of [master, source]) {
+    const response = await fetch(origin + url);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type') ?? '', /^image\//);
+  }
+
+  const originals = await page('/timeline?day=2026-11-30');
+  assert.match(originals, /Forest Clearing · Original/);
+  assert.match(originals, /Representative original · corrected reference/);
+
+  const noImage = await page('/timeline?day=2026-12-04');
+  assert.match(noImage, /Card Table morning variation/);
+  assert.match(noImage, /Preview unavailable/);
+  assert.doesNotMatch(noImage, /\/media\/source\/LP04/);
 });

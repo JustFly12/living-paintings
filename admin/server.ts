@@ -11,6 +11,7 @@ import {
 import type { Filter, Locations, Media } from './catalogue.ts';
 import { hasPhotoPreview, photoBytes } from './media.ts';
 import { loadTimeline } from './timeline.ts';
+import { timelineImages } from './timeline-previews.ts';
 import { renderError, renderReview, renderTimeline, reviewUrl } from './views.ts';
 
 const { values } = parseArgs({ options: {
@@ -123,7 +124,9 @@ async function serve(request: IncomingMessage, response: ServerResponse) {
   if (url.pathname === '/studio.css') return send(response, 200, 'text/css; charset=utf-8', css);
   if (url.pathname === '/timeline') {
     try {
-      return send(response, 200, html, renderTimeline(loadTimeline(locations.timeline)));
+      const events = loadTimeline(locations.timeline);
+      const imageFor = timelineImages(locations, events, loadPaintings(locations.catalog), loadCandidates(locations.privateDir));
+      return send(response, 200, html, renderTimeline(events, url.searchParams.get('day'), imageFor));
     } catch (error) {
       console.error('Playback timeline failed:', error);
       return send(response, 500, html, renderError('Timeline unavailable', 'Check the saved seven-day simulation CSV and reload.', 'timeline'));
@@ -147,7 +150,7 @@ async function serve(request: IncomingMessage, response: ServerResponse) {
   const masterRoute = url.pathname.match(/^\/media\/master\/([a-f0-9]{64})$/);
   if (masterRoute) {
     const candidate = loadCandidates(locations.privateDir).find((item) => item.id === masterRoute[1]);
-    return media(response, candidate ? masterMedia(locations.privateDir, candidate) : undefined);
+    return media(response, candidate ? masterMedia(locations.privateDir, candidate) : undefined, url.searchParams.get('size') === 'thumb');
   }
   if (url.pathname !== '/') return send(response, 404, html, renderError('Page unavailable', 'Choose artwork review or the playback timeline.'));
 

@@ -2,6 +2,7 @@ import { candidateKind, decisions, masterMedia, matchesRevision, reviewVersion, 
 import type { Candidate, Filter, Locations, Painting, Revision, SourceKind } from './catalogue.ts';
 import { hasPhotoPreview } from './media.ts';
 import type { Event } from './timeline.ts';
+import type { TimelineImage } from './timeline-previews.ts';
 
 const escapeMap: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value: string | number) => String(value).replace(/[&<>"']/g, (char) => escapeMap[char]);
@@ -206,24 +207,39 @@ export function renderError(title: string, message: string, section: 'review' | 
 const outcomeLabels: Record<string, string> = { display: 'Displayed', hold: 'Held', back: 'Back', current: 'Current', duplicate: 'Replay skipped' };
 const modeClass = (mode: string) => mode.toLowerCase().replaceAll(' ', '-');
 
-export function renderTimeline(events: Event[]) {
+function eventRow(event: Event, image: TimelineImage) {
+  const preview = image.url ? `<a class="event-preview" href="${esc(image.url)}" target="_blank" rel="noreferrer"
+    aria-label="Open artwork preview for ${esc(image.title)} in a new tab"><img width="112" height="92" loading="lazy" decoding="async"
+    src="${esc(image.url)}?size=thumb" alt=""></a>`
+    : `<div class="event-preview event-preview-empty">${event.imageId ? 'Preview unavailable' : 'No image'}</div>`;
+  return `<li class="event ${modeClass(event.mode)}"><time datetime="${esc(event.time)}">${esc(event.time.slice(11, 16))}</time>
+    <span class="event-dot" aria-hidden="true"></span>${preview}<div class="event-copy"><div class="event-label"><span class="mode">${esc(event.mode)}</span>
+    <span>${esc(outcomeLabels[event.outcome] ?? event.outcome)}</span></div><h3>${esc(image.title)}</h3>
+    ${image.caption ? `<p class="event-caption">${esc(image.caption)}</p>` : ''}<p>${esc(event.reason)}</p>
+    ${event.story && event.mode === 'Story' ? `<small>${esc(event.story)}</small>` : ''}</div></li>`;
+}
+
+export function renderTimeline(events: Event[], requestedDay: string | null, imageFor: (event: Event) => TimelineImage) {
   const days = new Map<string, Event[]>();
   for (const event of events) {
     const day = event.time.slice(0, 10);
-    const items = days.get(day) ?? [];
-    if (!days.has(day)) days.set(day, items);
-    items.push(event);
+    if (!days.has(day)) days.set(day, []);
+    days.get(day)?.push(event);
   }
+  const active = requestedDay && days.has(requestedDay) ? requestedDay : null;
   const dateLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' });
-  const sections = Array.from(days, ([day, items]) => `<section class="day" id="day-${day}"><h2>${dateLabel.format(new Date(`${day}T12:00:00Z`))}</h2>
-    <ol class="events">${items.map((event) => `<li class="event ${modeClass(event.mode)}"><time datetime="${esc(event.time)}">${esc(event.time.slice(11, 16))}</time>
-      <span class="event-dot" aria-hidden="true"></span><div class="event-copy"><div class="event-label"><span class="mode">${esc(event.mode)}</span>
-      <span>${esc(outcomeLabels[event.outcome] ?? event.outcome)}</span></div><h3>${esc(event.display || 'No image on display')}</h3><p>${esc(event.reason)}</p>
-      ${event.story && event.mode === 'Story' ? `<small>${esc(event.story)}</small>` : ''}</div></li>`).join('')}</ol></section>`).join('');
-  const jumps = Array.from(days.keys(), (day) => `<a href="#day-${day}">${dateLabel.format(new Date(`${day}T12:00:00Z`)).split(' ')[0].slice(0, 3)} ${Number(day.slice(8, 10))}</a>`).join('');
+  const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', weekday: 'short', timeZone: 'UTC' });
+  const asDate = (day: string) => new Date(`${day}T12:00:00Z`);
+  const sections = Array.from(days).filter(([day]) => !active || day === active)
+    .map(([day, items]) => `<section class="day" id="day-${day}"><h2>${dateLabel.format(asDate(day))}</h2>
+      <ol class="events">${items.map((event) => eventRow(event, imageFor(event))).join('')}</ol></section>`).join('');
+  const filters = [null, ...days.keys()].map((day) => `<a href="/timeline${day ? `?day=${day}` : ''}"${active === day ? ' aria-current="page"' : ''}>${day ? shortDate.format(asDate(day)) : 'All days'}</a>`).join('');
+  const synthetic = events.some((event) => event.synthetic);
   const modes = ['Pinned reveal', 'Automatic', 'Story', 'Bedtime', 'Quiet', 'Away'];
-  return page('Playback timeline', 'timeline', `<div class="hero"><div><h1>Playback timeline</h1><p>Seven days of simulated playback in Prague local time.</p></div><span class="status restricted">Synthetic simulation</span></div>
-    ${events.length ? `<div class="timeline-top"><nav aria-label="Jump to day" class="filters">${jumps}</nav>
+  return page('Playback timeline', 'timeline', `<div class="hero"><div><h1>Playback timeline</h1>
+    <p>${synthetic ? 'Simulated playback in Prague local time with representative artwork where available.' : 'Saved playback events in local time.'}</p></div>
+    ${synthetic ? '<span class="status restricted">Synthetic simulation</span>' : ''}</div>
+    ${events.length ? `<div class="timeline-top"><nav aria-label="Filter timeline by day" class="filters timeline-days">${filters}</nav>
       <div class="timeline-key" aria-label="Timeline key">${modes.map((mode) => `<span class="mode ${modeClass(mode)}">${mode}</span>`).join('')}</div></div>
-      <div class="days">${sections}</div>` : '<div class="empty-page"><h2>No events in the saved timeline</h2></div>'}`);
+      <div class="days${active ? ' single-day' : ''}">${sections}</div>` : '<div class="empty-page"><h2>No events in the saved timeline</h2></div>'}`);
 }
