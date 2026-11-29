@@ -32,10 +32,11 @@ function frame(privateDir: string, context: ReviewContext, item: Candidate, inde
   const versionLabel = item.retry_of ? `Retry of ${prior?.reviewTitle ?? item.retry_of.slice(0, 7)}` : index > 0 ? 'Alternate' : '';
   const preview = masterMedia(privateDir, item)
     ? `<img src="/media/master/${encodeURIComponent(item.id)}?size=thumb" alt="" loading="lazy">`
-    : '<span>Master unavailable</span>';
+    : '<span>Image unavailable</span>';
   return `<a class="chapter-frame" href="${esc(link)}#selected-painting">
     <div class="chapter-preview">${preview}</div>
-    <div class="chapter-frame-label"><strong>${esc(item.reviewTitle ?? `Master ${item.id.slice(0, 7)}`)}</strong>${status(item)}</div>
+    <div class="chapter-frame-label"><strong>${esc(item.reviewTitle ?? `Image ${item.id.slice(0, 7)}`)}</strong>${status(item)}</div>
+    ${item.reviewIntent ? `<p class="moment-intent">${esc(item.reviewIntent)}</p>` : ''}
     ${versionLabel ? `<small>${esc(versionLabel)}</small>` : ''}
   </a>`;
 }

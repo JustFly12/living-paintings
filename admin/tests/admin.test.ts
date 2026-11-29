@@ -109,7 +109,7 @@ test('renders actual candidates, ascending chapter moments, and independent bedt
   assert.match(html, /Bedtime/);
   const detail = await page(`/?candidate=${second}`);
   assert.match(detail, /Corrected reference/);
-  assert.match(detail, /Generated master/);
+  assert.match(detail, /Generated image/);
   assert.match(detail, /Persona One/);
   assert.match(detail, /fixture-model/);
 });

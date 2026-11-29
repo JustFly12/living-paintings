@@ -11,7 +11,8 @@ export type TimelineImage = { title: string; url?: string; caption?: string };
 
 // The simulator's IDs do not identify real masters. These receipts identify
 // known counterparts for four scenes in the checked-in simulation.
-const counterparts = new Map([
+type SceneReceipt = { candidate_id: string; title: string; chapter: string | null };
+const counterparts = new Map<string, SceneReceipt>([
   ['LP02-chapter-1', approach],
   ['LP02-chapter-2', underBoard],
   ['LP02-chapter-3', besideAmber],
@@ -37,7 +38,7 @@ export function timelineImages(locations: Locations, events: Event[], paintings:
       && matchesRevision(candidate, revision) && masterMedia(locations.privateDir, candidate)) {
       const caption = counterpart
         ? `Representative ${counterpart.chapter ? 'chapter' : 'bedtime'} image · ${counterpart.title}`
-        : 'Recorded master';
+        : 'Recorded image';
       images.set(key, { title, url: `/media/master/${candidate.id}`, caption });
       continue;
     }

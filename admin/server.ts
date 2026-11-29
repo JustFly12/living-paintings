@@ -106,7 +106,7 @@ async function saveReview(request: IncomingMessage, response: ServerResponse, id
   }
   const revision = painting.revisions.find((item) => item.id === candidate.source_revision);
   if (action === 'approve' && (!matchesRevision(candidate, revision) || !sourceMedia(locations, revision, 'reference') || !masterMedia(locations.privateDir, candidate))) {
-    return send(response, 409, html, renderError('Comparison unavailable', 'Restore the matching reference and master before approval.', 'review', reviewLink));
+    return send(response, 409, html, renderError('Comparison unavailable', 'Restore the matching reference and generated image before using it on the frame.', 'review', reviewLink));
   }
   const decision = action === 'approve' ? 'approved' : 'rejected';
   if (form.get('version') !== reviewVersion(candidate) || !writeDecision(locations.privateDir, candidate, decision, note)) {

@@ -80,3 +80,4 @@
 .chapter-form, .chapter-note { max-width: 68ch; }
 .chapter-form label { display: block; font-weight: 650; margin-bottom: 6px; }
 .chapter-note { margin: 6px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.moment-intent { margin: 5px 0 0; font-size: 13px; line-height: 1.45; }

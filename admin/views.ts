@@ -39,7 +39,12 @@ function collection(locations: Locations, paintings: Painting[], selected: Paint
     const canPreview = revision && sourceMedia(locations, revision, 'reference');
     const pending = candidates.filter((candidate) => candidate.painting_id === painting.id && candidate.decision === 'pending').length;
     const caption = painting.variations_allowed ? (pending ? `${pending} pending` : 'No pending reviews') : 'Originals only';
-    return `<a class="collection-item" href="${esc(reviewUrl(painting.id, filter))}"${painting.id === selected.id ? ' aria-current="page"' : ''}>
+    const stories = new Set(candidates
+      .filter((item) => item.painting_id === painting.id && (filter === 'all' || item.decision === filter))
+      .flatMap((item) => item.chapter ? [item.chapter] : []));
+    const [story] = stories;
+    const link = stories.size === 1 ? chapterUrl({ painting: painting.id, filter }, story) : reviewUrl(painting.id, filter);
+    return `<a class="collection-item" href="${esc(link)}"${painting.id === selected.id ? ' aria-current="page"' : ''}>
       ${canPreview ? `<img width="60" height="58" alt="" src="${sourceUrl(painting, revision, 'reference')}?size=thumb">` : placeholder('', true)}
       <span><strong>${esc(painting.name)}</strong><small>${esc(caption)}</small></span>
     </a>`;
@@ -77,10 +82,10 @@ function candidateQueue(painting: Painting, filter: Filter, candidates: Candidat
   const link = (item: Candidate, label: string) => {
     const tags = item.context_tags.join(' · ');
     return `<a class="queue-item" href="${esc(reviewUrl(painting.id, filter, item.id))}#selected-painting"${item.id === selected?.id ? ' aria-current="page"' : ''}>
-      <span><strong>${esc(item.reviewTitle ?? label)}</strong><small>${esc(tags || `Master ${item.id.slice(0, 7)}`)}${item.retry_of ? ' · Retry' : ''}</small></span>${status(item)}
+      <span><strong>${esc(item.reviewTitle ?? label)}</strong><small>${esc(tags || `Image ${item.id.slice(0, 7)}`)}${item.retry_of ? ' · Retry' : ''}</small></span>${status(item)}
     </a>`;
   };
-  const storyRows = Array.from(chapters, ([id, moments]) => `<section class="queue-group"><h4>${esc(titleCase(id))} <span>Story</span></h4>${moments
+  const storyRows = Array.from(chapters, ([id, moments]) => `<section class="queue-group"><h4><a href="${esc(chapterUrl({ painting: painting.id, filter }, id))}">${esc(titleCase(id))}</a> <span>Story</span></h4>${moments
     .sort((left, right) => Number(left.position) - Number(right.position))
     .map((item) => link(item, `Moment ${item.position}`)).join('')}</section>`).join('');
   const independentRows = independent.length ? `<section class="queue-group"><h4>Independent candidates</h4>${independent.map((item) => link(item, candidateKind(item))).join('')}</section>` : '';
@@ -173,11 +178,11 @@ export function renderReview(locations: Locations, paintings: Painting[], candid
   const tabs = `<nav class="source-tabs" aria-label="Source view"><a href="${esc(reviewUrl(painting.id, filter, candidate?.id))}"${source === 'reference' ? ' aria-current="page"' : ''}>Reference</a>
     <a href="${esc(reviewUrl(painting.id, filter, candidate?.id, 'photo'))}"${source === 'photo' ? ' aria-current="page"' : ''}>Source photograph</a></nav>`;
   const emptyTitle = workCandidates.length ? `No ${filter === 'all' ? '' : `${filter} `}candidates` : 'No candidates to review';
-  const emptyBody = workCandidates.length ? 'Choose another review filter.' : 'Import a generated master using the preparation CLI, then refresh this page.';
-  const intro = `<div class="hero"><div><h1>Artwork review</h1><p>Compare generated masters with their source paintings.</p></div>
+  const emptyBody = workCandidates.length ? 'Choose another review filter.' : 'Import a generated image using the preparation CLI, then refresh this page.';
+  const intro = `<div class="hero"><div><h1>Artwork review</h1><p>Compare generated images with their source paintings.</p></div>
     <p class="hero-side">${candidates.filter((item) => item.decision === 'pending').length} pending across the collection</p></div>`;
   const selectedReview = candidate ? `<div class="workbench"><div class="art-top">${tabs}<span>Source ${esc(revisionId)}</span></div>
-    <div class="comparison">${sourcePanel}${artworkPanel('Generated master', master ? `/media/master/${encoded(candidate.id)}` : undefined, `Generated master for ${painting.name}`)}</div>
+    <div class="comparison">${sourcePanel}${artworkPanel('Generated image', master ? `/media/master/${encoded(candidate.id)}` : undefined, `Generated image for ${painting.name}`)}</div>
     <section class="detail" aria-labelledby="decision-title"><div class="detail-title"><div><h3 id="decision-title">${candidate.reviewTitle ? esc(candidate.reviewTitle) : candidate.chapter ? `${esc(titleCase(candidate.chapter))} · Moment ${candidate.position}` : candidateKind(candidate)}</h3></div>${status(candidate)}</div>
     <div class="detail-grid">${metadata(painting, candidate, revision)}${painting.variations_allowed ? reviewDecision(candidate, Boolean(reference && master), saved, nextPainting) : '<p class="availability-note">This painting is restricted to originals.</p>'}</div>
     </section></div>` : `<div class="workbench"><div class="art-top">${tabs}<span>Source ${esc(revisionId)}</span></div>
