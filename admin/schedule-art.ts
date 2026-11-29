@@ -27,7 +27,7 @@ export function scheduleArt(locations: Locations): Choice[] {
     const id = `${painting.id}-original-${revision.id}-${revision.reference.sha256}`;
     const title = `${painting.name} · Original`;
     choices.push({
-      id, title, url: `/media/source/${encodeURIComponent(painting.id)}/${encodeURIComponent(revision.id)}/reference`,
+      id, title, url: `/media/source/${encodeURIComponent(painting.id)}/${encodeURIComponent(revision.id)}/reference?size=thumb`,
       asset: { id, painting_id: painting.id, label: title, kind: 'original' },
       binding: { kind: 'original', id: painting.id },
     });
@@ -40,7 +40,7 @@ export function scheduleArt(locations: Locations): Choice[] {
     const kind = candidateKind(item);
     const title = `${painting.name} · ${item.reviewTitle ?? kind + ' ' + item.id.slice(0, 7)}`;
     choices.push({
-      id: item.id, title, url: `/media/master/${encodeURIComponent(item.id)}`,
+      id: item.id, title, url: `/media/master/${encodeURIComponent(item.id)}?size=thumb`,
       asset: {
         id: item.id, painting_id: painting.id, label: title, kind: kind === 'Story' ? 'story' : kind === 'Bedtime' ? 'sleep' : 'variation',
         periods: [...new Set(item.context_tags.flatMap(tag => Object.hasOwn(periods, tag) ? [periods[tag]] : []))],

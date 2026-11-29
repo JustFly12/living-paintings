@@ -75,6 +75,30 @@ function setup(t: TestContext, decision = 'approved') {
   return { output, publish, manifest, bindings, dbPath, cataloguePath, catalogue, masterPath, referencePath, root };
 }
 
+test('prepares a private library with the studio schedule and rechecks image eligibility', async t => {
+  const { root, cataloguePath, dbPath } = setup(t);
+  const { scheduleArt } = await import('../../admin/schedule-art.ts');
+  const { prepareStudioLibrary } = await import('../studio-library.mts');
+  const locations = { catalog: cataloguePath, privateDir: join(root, 'private'), timeline: '' };
+  const [originalChoice, candidateChoice] = scheduleArt(locations);
+  assert.equal(originalChoice.binding.kind, 'original');
+  assert.equal(candidateChoice.binding.kind, 'candidate');
+  const calendar = {weekday: [{time: '09:30', image: candidateChoice.id}], holiday: [], overrides: {}};
+  const revision = prepareStudioLibrary(locations, calendar);
+  const data = readFileSync(join(revision, 'manifest.json'), 'utf8');
+  const manifest = JSON.parse(data);
+  assert.deepEqual(manifest.schedule.calendar, calendar);
+  assert.deepEqual(manifest.assets.map((asset: {id: string}) => asset.id), [originalChoice.id, candidateChoice.id]);
+  assert.ok(!data.includes('Private curator note'));
+  assert.equal(prepareStudioLibrary(locations, calendar), revision);
+  const reviews = new DatabaseSync(dbPath);
+  reviews.prepare("UPDATE candidates SET decision = 'rejected' WHERE id = ?").run(candidateChoice.id);
+  reviews.close();
+  assert.deepEqual(scheduleArt(locations).map(item => item.id), [originalChoice.id]);
+  assert.throws(() => prepareStudioLibrary(locations, calendar));
+  assert.equal(readFileSync(join(revision, 'manifest.json'), 'utf8'), data);
+});
+
 test('publishes exactly the scheduler manifest and content-addressed approved bytes, then reuses the revision', t => {
   const { output, publish, manifest, dbPath } = setup(t);
   const priorDb = readFileSync(dbPath);
