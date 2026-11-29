@@ -42,3 +42,7 @@ Use TypeScript for new application and Pi tooling. The curator studio runs on th
 | Comparative inspection | GPT-6.1 Terra, medium | Compare pose, colour, crop, brushwork and visible personas across sources and candidates |
 | Local review UI | GPT-6.2 Sol, high | Integrate private media, existing SQLite decisions, human review and browser behaviour |
 | Pi preflight | GPT-6.2 Sol, medium | Implement and test bounded offline checks without hardware access |
+
+## 2026-11-30 · Artwork approval and engineering dependencies
+
+Curator approval controls eligibility of generated artwork for a frame library. Develop and test publication, device storage and offline playback against disposable synthetic catalogues while the nine real masters await review. Use separate storage for the active snapshot and the device's playback journal. GPT-6.2 Sol handled the TypeScript publisher and sync implementation; GPT-6.2 Astra reviewed their interaction.

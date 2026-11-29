@@ -74,6 +74,8 @@ Build and test the selector independently of the screen and network. A useful in
 
 ## 4. Deliver private administration and offline sync
 
+**30 November 2026.** The local publisher and Pi sync command can be rehearsed independently of generated-art reviews. A synthetic end-to-end case exercises a broken revision, offline scheduling, retry, history navigation and rollback. The production authenticated HTTPS delivery and physical-device rehearsal are still open. [Snapshot guide](snapshot/README.md)
+
 - [ ] Extend the existing admin where possible. Support importing originals and variations, editing tags and persona links, reviewing images, and arranging the reveal. Provide a visual timeline distinguishing pinned images, automatic slots, stories, bedtime and quiet/away windows. Show a conditional preview for forecast-based choices. Drag-and-drop is a preference to evaluate.
 - [ ] Publish a versioned snapshot with approved assets, image metadata, settings and schedule in one revision. On the Pi, stage downloads, validate asset hashes and references, then switch the active revision atomically. Retain the previous working snapshot for recovery. Keep device playback history separate from the published schedule.
 - [ ] Restrict artwork and admin access to authorised users/devices. Keep provider credentials outside the snapshot. Document where originals, history and backups live, plus the restore and deletion steps. Use the established host and access pattern after inspecting the admin. Hetzner and Vercel are candidate hosts.

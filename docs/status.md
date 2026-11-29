@@ -19,8 +19,14 @@ python3 scripts/verify_intake.py
 python3 -m playback simulate | cmp - examples/seven-day-timeline.csv
 ```
 
-## Next milestone
+## Verified offline activation · 30 November 2026
 
-Review the five LP04 variations, the three LP02 chapter moments, and the separate bedtime scene in the [local curator studio](../admin/README.md). The [review register](generation/review.md) links each comparison. Once the curator chooses candidates, prepare the approved panel derivatives and an authenticated snapshot. The [Pi preflight](../pi/README.md) is ready for a first bench run.
+The real scheduler displayed a synthetic original from the first revision. When a required file was withheld from the second revision and the publication directory was disconnected, the previous revision still served the next slot. After retry, the new image displayed. Back resolved the exact earlier bytes. Rolling back the active revision left the playback journal intact. [Run the integration test](../snapshot/offline.test.mts)
+
+## Work that can proceed during artwork review
+
+The curator decides which generated masters become eligible for the real frame. All nine were still pending on 30 November. [Open the local curator studio](../admin/README.md).
+
+A curator may already select a corrected original for a local snapshot independently of generated-image review. Engineers can use synthetic artwork to test publication, activation, outages, rollback and playback history. The [Pi preflight](../pi/README.md) is also ready for a bench run when hardware is available. Tested commands and the remaining transport work are listed in the [snapshot guide](../snapshot/README.md).
 
 Hosted admin, authenticated snapshot delivery, a verified off-host restore, and the physical Pi, panel and buttons remain open. The captured timeline uses synthetic assets. A physical week and a network interruption during real sync still need separate evidence. The [implementation checklist](../2026-11-29-living-paintings.md) tracks those gates.
