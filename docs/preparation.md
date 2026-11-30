@@ -58,3 +58,14 @@ inside the selected private directory.
 
 Run the CLI regression tests with `python3 -m unittest discover -s tests -v`.
 They create synthetic 1×1 PNGs and a temporary private directory.
+
+### Import an image returned for a scene brief
+
+Run from the project checkout. Supply the provider and its reported model version, or record that the version is unknown. Inspect the returned picture before naming visible characters. Repeat `--visible` for each one. Add `--egg` when the intended hidden detail is visible. The studio uses the brief's title, intent and scene context. A returned image enters the normal pending review queue.
+
+```sh
+node generation/import-scene.mts --brief private/generation/PLAN/SCENE.json \
+  --image /absolute/path/to/returned.png --model 'provider, version unknown'
+```
+
+The import pins the brief checksum and source revision. A visible visiting character requires its matching private portrait. Story notes, prior rejected frames and approved continuity images stay in the private job.

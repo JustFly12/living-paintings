@@ -79,6 +79,38 @@ class PreparationTests(unittest.TestCase):
             *options, ok=ok,
         )
 
+    def test_scene_return_presents_intent_and_only_observed_characters(self):
+        catalogue = json.loads(self.catalog.read_text())
+        (self.private.parent / "pilot-manifest.json").write_text(json.dumps(catalogue))
+        revision = catalogue["paintings"][0]["revisions"][0]
+        job = {
+            "schema_version": 1, "source": {"painting_id": "SYNTHETIC", "revision": "r1",
+                "original": revision["original"], "reference": revision["reference"]},
+            "context_tags": ["winter", "dusk", "fog"], "personas": [{"id": "SYNTHETIC:lime", "role": "native"}],
+            "review": {"title": "Winter dusk", "intent": "Distant shapes fade in fog.", "easterEggDetail": "A tiny fish."}
+        }
+        brief = self.private / "generation" / "synthetic" / "scene.json"
+        brief.parent.mkdir(parents=True)
+        brief.write_text(json.dumps(job))
+        args = ["node", "generation/import-scene.mts", "--root", str(self.private.parent),
+                "--image", str(self.first), "--model", "synthetic", "--brief", str(brief)]
+        def run(*extra):
+            return subprocess.run([*args, *extra], text=True, capture_output=True)
+        absent = run()
+        self.assertEqual(absent.returncode, 0, absent.stderr)
+        row = json.loads(absent.stdout)
+        self.assertEqual((row["decision"], row["personas"], row["reviewIntent"]), ("pending", [], job["review"]["intent"]))
+        self.assertNotIn("easterEggDetail", row)
+        observed = run("--visible", "SYNTHETIC:lime", "--egg")
+        self.assertEqual(observed.returncode, 0, observed.stderr)
+        row = json.loads(observed.stdout)
+        self.assertEqual((row["reviewTitle"], row["personas"], row["easterEggDetail"]), ("Winter dusk", ["SYNTHETIC:lime"], "A tiny fish."))
+        self.assertEqual(json.loads(run("--visible", "SYNTHETIC:lime", "--egg").stdout)["id"], row["id"])
+        self.assertNotEqual(run("--visible", "unknown").returncode, 0)
+        job["source"]["original"]["sha256"] = "0" * 64
+        brief.write_text(json.dumps(job))
+        self.assertNotEqual(run().returncode, 0)
+
     def test_import_starts_pending_and_inspect_compares_unmodified_images(self):
         row = self.add(
             self.first, "--persona", "SYNTHETIC:lime", "--persona", "SYNTHETIC:amber", "--chapter", "board",

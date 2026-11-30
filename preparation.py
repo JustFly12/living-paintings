@@ -82,6 +82,48 @@ def unpack(row):
     return {"id": candidate_id, **json.loads(metadata), "decision": decision, "review_note": review_note}
 
 
+def brief_fields(args, private, source):
+    if not args.scene_brief:
+        if args.cameo:
+            raise ValueError("Import cameos with their generation scene brief")
+        return {}
+    path = args.scene_brief.resolve()
+    if not path.is_relative_to(private / "generation"):
+        raise ValueError("Expected a private generation scene brief")
+    raw = path.read_bytes()
+    job = json.loads(raw)
+    origin = job["source"]
+    if (job["schema_version"] != 1 or origin["painting_id"] != args.painting or origin["revision"] != args.revision
+            or origin["reference"]["sha256"] != source["corrected_sha256"]
+            or origin["original"]["sha256"] != source["original_sha256"]):
+        raise ValueError("Scene brief source does not match the verified painting revision")
+    story = job.get("story") or {}
+    if (story.get("id"), story.get("position"), job.get("retry_of")) != (args.chapter, args.position, args.retry_of):
+        raise ValueError("Scene brief story or retry does not match the return")
+    if set(job["context_tags"]) != set(args.tag):
+        raise ValueError("Scene context does not match the brief")
+    planned = {item["id"]: item["role"] for item in job["personas"]}
+    if any(planned.get(p) != "native" for p in args.persona):
+        raise ValueError("Visible persona is outside the scene cast")
+    if args.cameo:
+        if not args.egg:
+            raise ValueError("Confirm the visible Easter egg with --egg")
+        index = json.loads((private / "persona-references" / "index.json").read_text())
+        for persona in args.cameo:
+            ref = index["references"].get(persona, {})
+            if planned.get(persona) != "cameo" or ref.get("reuse") != "cameo" or ref.get("painting_id") == args.painting:
+                raise ValueError("Expected a permitted cameo from another painting")
+    review = job["review"]
+    if not all(isinstance(review.get(k), str) and review[k].strip() for k in ("title", "intent")):
+        raise ValueError("Scene brief requires a title and intent")
+    result = {"scene_brief_sha256": sha256(raw).hexdigest(), "reviewTitle": review["title"], "reviewIntent": review["intent"]}
+    if args.egg and review.get("easterEggDetail"):
+        result["easterEggDetail"] = review["easterEggDetail"]
+    if args.cameo:
+        result["cameos"] = sorted(set(args.cameo))
+    return result
+
+
 def import_candidate(db, private, args):
     if (args.chapter is None) != (args.position is None):
         raise ValueError("Supply both --chapter and --position for a chapter candidate")
@@ -94,7 +136,7 @@ def import_candidate(db, private, args):
     metadata = {
         "painting_id": args.painting,
         "source_revision": args.revision,
-        "personas": sorted(set(args.persona)),
+        "personas": sorted(set(args.persona + args.cameo)),
         "prompt_version": args.prompt_version,
         "model": args.model,
         "chapter": args.chapter,
@@ -106,6 +148,7 @@ def import_candidate(db, private, args):
         "master_sha256": digest,
         "master_path": master.as_posix(),
         **source,
+        **brief_fields(args, private, source),
     }
     payload = json.dumps(metadata, sort_keys=True)
     candidate_id = sha256(payload.encode("utf-8")).hexdigest()
@@ -173,6 +216,8 @@ def parse_args():
     add.add_argument("--persona", type=nonempty, action="append", default=[])
     add.add_argument("--tag", type=nonempty, action="append", default=[])
     add.add_argument("--egg", action="store_true")
+    add.add_argument("--scene-brief", type=Path)
+    add.add_argument("--cameo", type=nonempty, action="append", default=[])
     add.add_argument("--chapter", type=nonempty)
     add.add_argument("--position", type=int)
     add.add_argument("--retry-of", type=nonempty)
