@@ -1,0 +1,71 @@
+[
+  {
+    "id": "card-table-spring-rain",
+    "mode": "variation",
+    "painting": "LP04",
+    "revision": "r1",
+    "context": {
+      "season": "spring",
+      "daypart": "daylight",
+      "weather": "rain"
+    },
+    "personas": [
+      { "id": "LP04:dealer", "cue": "The dealer stays cropped at the upper edge." },
+      { "id": "LP04:blue-sleeves", "cue": "Keep the sleeve shape, finger count and position of the fan." }
+    ],
+    "visible_cues": [
+      "Replace the hard sunlight with cool, diffuse daylight across the tabletop, as on a spring afternoon under a rainy sky.",
+      "Leave the painted ranks, crop and striped surfaces in place. Show the change through soft light and shallower shadows within the existing scene."
+    ],
+    "review": {
+      "title": "Card Table in spring rain",
+      "intent": "The familiar game seen in cool, diffuse daylight during a spring shower."
+    }
+  },
+  {
+    "id": "mermaid-m1-retry",
+    "mode": "retry",
+    "painting": "LP02",
+    "context": {
+      "daypart": "sunset"
+    },
+    "retry_of": "b78bcefab1ff9e3b047f831404b7c7bca9f8a9e3cb4a62ecc7cd599910077eaf",
+    "personas": [
+      { "id": "LP02:maris", "cue": "Maintain Maris's original pose against the pink board." },
+      { "id": "LP02:lime", "cue": "Lime is still on the approach from the right in this first moment." },
+      { "id": "LP02:amber", "cue": "Amber remains low in the water." }
+    ],
+    "visible_cues": [
+      "Lime's position makes the approach readable before the fish disappears behind the board in moment two.",
+      "Use the curator feedback in the private job to resolve the specific revision while retaining the horizon, board orientation, and abbreviated wave marks across the story."
+    ],
+    "review": {
+      "title": "The approach, second attempt",
+      "intent": "Lime approaches the board from the right while Maris and Amber hold their positions."
+    }
+  },
+  {
+    "id": "card-table-amber-cameo",
+    "mode": "variation",
+    "painting": "LP04",
+    "revision": "r1",
+    "context": {
+      "season": "autumn",
+      "daypart": "afternoon"
+    },
+    "personas": [
+      { "id": "LP04:dealer", "cue": "The dealer stays cropped at the upper edge." },
+      { "id": "LP04:blue-sleeves", "cue": "Keep the hands and fan as painted." },
+      { "id": "LP02:amber", "cue": "Use the orange-striped fish crop as a reference for one tiny painted fish on the back of a face-down card." }
+    ],
+    "visible_cues": [
+      "Warm, low afternoon light catches one edge of the tabletop while the existing shadows deepen.",
+      "Draw the fish in the card painting's brushwork at the scale of a small card-back mark."
+    ],
+    "review": {
+      "title": "Amber on the back of a card",
+      "intent": "A warm afternoon card game with a subtle cameo from a different painting.",
+      "easterEggDetail": "Amber appears as a tiny orange-striped fish painted on one face-down card."
+    }
+  }
+]

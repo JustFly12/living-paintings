@@ -2,6 +2,8 @@
 
 The first generation pass produced nine pending candidates. Each master needs a curator decision before publication. [Candidate comparisons and generation records](generation/review.md)
 
+Use a [local scene plan](generation/briefs.md) to prepare the next batch or a targeted retry.
+
 ## LP04 · Card Table
 
 Use `private/references/LP04-r1.png` and the [canonical five-variation prompt, section 12](../../../Documents/ChatGPT/Live%20Art%202/Living_Paintings_Project_Vision.md#12-canonical-prompt--five-mixed-variations). Keep the source painting as the primary reference for all five separate masters. Use five mixed moments. Leave the season, activity and weather combinations to the prompt.
