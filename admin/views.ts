@@ -1,3 +1,4 @@
+import { sceneContext } from './scene-context.ts';
 import { candidateKind, decisions, masterMedia, matchesRevision, reviewVersion, sourceMedia } from './catalogue.ts';
 import type { Candidate, Filter, Locations, Painting, Revision, SourceKind } from './catalogue.ts';
 import { chapterNav, chapterUrl, renderChapter, type ChapterView } from './chapter-view.ts';
@@ -94,12 +95,6 @@ function candidateQueue(painting: Painting, filter: Filter, candidates: Candidat
   return `<section class="queue"><h3>Review queue</h3>${storyRows}${independentRows}</section>`;
 }
 
-const contextFields = [
-  ['Season', ['winter', 'spring', 'summer', 'autumn', 'fall']],
-  ['Time of day', ['dawn', 'morning', 'midday', 'afternoon', 'evening', 'sunset', 'dusk', 'night']],
-  ['Weather', ['clear', 'rain', 'wind', 'fog', 'foggy', 'cloudy', 'snow', 'storm', 'after-storm']],
-] as const;
-
 function metadata(paintings: Painting[], painting: Painting, candidate: Candidate, revision: Revision | undefined) {
   const personas = candidate.personas.map(id => {
     const home = paintings.find(item => item.personas.some(persona => persona.id === id));
@@ -107,6 +102,8 @@ function metadata(paintings: Painting[], painting: Painting, candidate: Candidat
     return home && home.id !== painting.id ? `${name} (cameo from ${home.name})` : name;
   });
   const tags = new Set(candidate.context_tags);
+  const { seasons, dayparts, weather } = sceneContext(candidate);
+  const contextFields: [string, string[]][] = [['Season', seasons], ['Time of day', dayparts], ['Weather', weather]];
   const context = contextFields.map(([label, values]) => {
     const matches = values.filter((value) => tags.delete(value));
     return `<div><dt>${label}</dt><dd>${matches.map(titleCase).join(', ') || 'Unspecified'}</dd></div>`;

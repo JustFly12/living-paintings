@@ -54,3 +54,7 @@ retains the pictures already displayed and the Back and Current browsing
 position. A replay of an already processed slot stays a duplicate across
 restarts. The [snapshot rehearsal](../snapshot/README.md) covers publishing,
 interrupted sync, retry and local history lookup.
+
+### Seasonal and weather-specific art
+
+Brief-based imports preserve the exact weather condition, including dense fog, thunderstorms and snowstorms. Automatic variations and bedtime images match the local meteorological season when one is supplied. The studio groups dawn and morning into the morning slot, daylight through afternoon into the day slot, and sunset through night into the evening slot. Explicit picture selections still take precedence. The pilot accepts a supplied forecast by date. Live Prague weather and hour-specific condition mapping remain deployment work.

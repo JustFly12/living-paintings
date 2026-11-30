@@ -29,6 +29,7 @@ export type Candidate = {
   chapter: string | null;
   position: number | null;
   context_tags: string[];
+  scene_context?: { season?: string; daypart?: string; weather?: string };
   easter_egg: boolean;
   retry_of: string | null;
   original_sha256: string;

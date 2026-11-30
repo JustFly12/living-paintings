@@ -33,7 +33,7 @@
     "id": "summer-partly-cloudy-afternoon",
     "mode": "variation",
     "painting": "LP01",
-    "context": { "season": "summer", "daypart": "afternoon", "weather": "cloudy" },
+    "context": { "season": "summer", "daypart": "afternoon", "weather": "partly-cloudy" },
     "personas": [],
     "visible_cues": [
       "Let one broad patch of light break through over the clearing while the trees stay in soft shade.",
@@ -78,7 +78,7 @@
     "id": "autumn-overcast-midday",
     "mode": "variation",
     "painting": "LP01",
-    "context": { "season": "autumn", "daypart": "midday", "weather": "cloudy" },
+    "context": { "season": "autumn", "daypart": "midday", "weather": "overcast" },
     "personas": [],
     "visible_cues": [
       "Put muted amber and rust into the foliage and scatter a few broad leaf marks on the ground.",

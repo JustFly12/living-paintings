@@ -100,6 +100,9 @@ def brief_fields(args, private, source):
     story = job.get("story") or {}
     if (story.get("id"), story.get("position"), job.get("retry_of")) != (args.chapter, args.position, args.retry_of):
         raise ValueError("Scene brief story or retry does not match the return")
+    context = job.get("context", {})
+    if not isinstance(context, dict) or set(context) - {"season", "daypart", "weather"} or any(v not in args.tag for v in context.values()):
+        raise ValueError("Invalid structured scene context")
     if set(job["context_tags"]) != set(args.tag):
         raise ValueError("Scene context does not match the brief")
     planned = {item["id"]: item["role"] for item in job["personas"]}
@@ -117,6 +120,7 @@ def brief_fields(args, private, source):
     if not all(isinstance(review.get(k), str) and review[k].strip() for k in ("title", "intent")):
         raise ValueError("Scene brief requires a title and intent")
     result = {"scene_brief_sha256": sha256(raw).hexdigest(), "reviewTitle": review["title"], "reviewIntent": review["intent"]}
+    result["scene_context"] = context
     if args.egg and review.get("easterEggDetail"):
         result["easterEggDetail"] = review["easterEggDetail"]
     if args.cameo:

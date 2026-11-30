@@ -56,7 +56,7 @@ function weekday(value: unknown): boolean {
 
 function validateAsset(value: unknown): Asset {
   const asset = object(value, 'asset', [
-    'id', 'painting_id', 'label', 'kind', 'periods', 'weather', 'personas', 'egg', 'approved', 'available',
+    'id', 'painting_id', 'label', 'kind', 'periods', 'seasons', 'weather', 'personas', 'egg', 'approved', 'available',
   ]);
   const id = string(asset.id, 'asset ID');
   string(asset.painting_id, `painting ID for ${id}`);
@@ -67,7 +67,7 @@ function validateAsset(value: unknown): Asset {
       throw new Error(`${key} for ${id} must be a JSON boolean`);
     }
   }
-  for (const key of ['periods', 'weather', 'personas']) {
+  for (const key of ['periods', 'seasons', 'weather', 'personas']) {
     if (Object.hasOwn(asset, key)) {
       const label = `${key} for ${id}`;
       for (const text of array(asset[key], label)) string(text, label);

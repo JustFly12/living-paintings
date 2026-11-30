@@ -23,6 +23,7 @@ class Asset:
     egg: bool = False
     approved: bool = False
     available: bool = True
+    seasons: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if type(self.approved) is not bool or type(self.available) is not bool:
@@ -266,6 +267,7 @@ def choose_next(
 
     weather_days, fallback = forecast_at(forecast, now, schedule.weather_max_age_hours)
     date = now.date()
+    season = ("winter", "spring", "summer", "autumn")[(now.month % 12) // 3]
     weather = weather_days.get(date.isoformat())
 
     if slot.bedtime:
@@ -273,6 +275,7 @@ def choose_next(
             asset for asset in eligible.values()
             if asset.kind == "sleep" and asset.painting_id == playback_state.current_painting
             and (not asset.periods or slot.period in asset.periods)
+            and (not asset.seasons or season in asset.seasons)
             and (not asset.weather or weather in asset.weather)
         ]
         if sleeping:
@@ -301,6 +304,7 @@ def choose_next(
     normal = [
         asset for asset in eligible.values()
         if asset.kind in ("original", "variation") and (not asset.periods or slot.period in asset.periods)
+        and (not asset.seasons or season in asset.seasons)
     ]
     matching = [asset for asset in normal if weather and weather in asset.weather]
     candidates = matching or [asset for asset in normal if not asset.weather]

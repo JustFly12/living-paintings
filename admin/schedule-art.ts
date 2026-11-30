@@ -1,3 +1,4 @@
+import { sceneContext } from './scene-context.ts';
 import {
   candidateKind, loadCandidates, loadPaintings, masterMedia, matchesRevision, sourceMedia,
   type Locations,
@@ -11,12 +12,6 @@ type Choice = {
   asset: Asset;
   binding: { kind: 'original' | 'candidate'; id: string };
 };
-
-const periods: Record<string, string> = {
-  dawn: 'morning', morning: 'morning', afternoon: 'day', midday: 'day',
-  sunset: 'evening', evening: 'evening', dusk: 'evening', night: 'evening',
-};
-const weather = new Set(['rain', 'clear', 'wind', 'fog', 'snow', 'storm', 'after-storm', 'cloudy']);
 
 export function scheduleArt(locations: Locations): Choice[] {
   const paintings = loadPaintings(locations.catalog);
@@ -38,13 +33,13 @@ export function scheduleArt(locations: Locations): Choice[] {
     const revision = painting?.revisions.find(r => r.id === item.source_revision);
     if (!painting?.variations_allowed || !matchesRevision(item, revision) || !masterMedia(locations.privateDir, item)) continue;
     const kind = candidateKind(item);
+    const { seasons, weather, playbackPeriods } = sceneContext(item);
     const title = `${painting.name} · ${item.reviewTitle ?? kind + ' ' + item.id.slice(0, 7)}`;
     choices.push({
       id: item.id, title, url: `/media/master/${encodeURIComponent(item.id)}?size=thumb`,
       asset: {
         id: item.id, painting_id: painting.id, label: title, kind: kind === 'Story' ? 'story' : kind === 'Bedtime' ? 'sleep' : 'variation',
-        periods: [...new Set(item.context_tags.flatMap(tag => Object.hasOwn(periods, tag) ? [periods[tag]] : []))],
-        weather: item.context_tags.filter(tag => weather.has(tag)), personas: item.personas, egg: item.easter_egg,
+        periods: playbackPeriods, weather, ...(seasons.length ? { seasons: seasons.map(tag => tag === 'fall' ? 'autumn' : tag) } : {}), personas: item.personas, egg: item.easter_egg,
       },
       binding: {kind: 'candidate', id: item.id},
     });

@@ -50,6 +50,16 @@ class SchedulerTests(unittest.TestCase):
         }))
         return load_manifest(path)
 
+    def test_rare_weather_asset_requires_its_season_and_forecast(self):
+        slot = Slot("08:00", "morning")
+        special = replace(self.normal, id="fog", seasons=("autumn",), weather=("dense-fog",))
+        library = self.manifest(self.original, special)
+        for date, condition, expected in (("2026-11-30", "dense-fog", "fog"),
+                ("2026-12-01", "dense-fog", "original"), ("2026-11-30", "rain", "original")):
+            now = moment(date + "T08:00:00+01:00")
+            forecast = Forecast(now, {date: condition})
+            self.assertEqual(choose_next(slot, now, library, forecast=forecast).image.id, expected)
+
     def test_calendar_uses_prague_date_for_weekday_weekend_and_holidays(self):
         manifest = self.calendar_manifest({
             "weekday": [{"time": "00:30", "image": "original"}],
