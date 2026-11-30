@@ -57,7 +57,7 @@ function readObservation(line: string, timestamp: string): Observation {
     thunderstorm: saw(/^[+-]?TS/),
     thunderstormOrVicinity: weather.some((token) => /^(?:[+-]|VC)?TS/.test(token)),
     heavyThunderstormRain: saw(/^\+TSRA/),
-    strongWind: wind !== undefined && Math.max(Number(wind[1]), Number(wind[2] ?? 0)) >= 34,
+    strongWind: wind != null && Math.max(Number(wind[1]), Number(wind[2] ?? 0)) >= 34,
   };
   let sky: Sky = "obscuredOrUnknown";
   if (conditions.some((token) => /^VV/.test(token))) sky = "obscuredOrUnknown";
