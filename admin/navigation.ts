@@ -142,7 +142,7 @@ document.addEventListener('click', event => {
   const link = event.target.closest<HTMLAnchorElement>('a[href]');
   if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
   const url = new URL(link.href);
-  if (url.origin !== location.origin || !['/', '/timeline', '/schedule'].includes(url.pathname)) return;
+  if (url.origin !== location.origin || !['/', '/timeline', '/schedule', '/personas'].includes(url.pathname)) return;
   event.preventDefault();
   if (saving) return;
   if (url.hash && sameView(url)) {

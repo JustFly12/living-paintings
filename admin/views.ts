@@ -10,13 +10,14 @@ export { reviewUrl } from './review-markup.ts';
 
 const encoded = (value: string) => encodeURIComponent(value);
 
-export function page(title: string, current: 'review' | 'timeline' | 'schedule', body: string) {
+export function page(title: string, current: 'review' | 'timeline' | 'schedule' | 'personas', body: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)} · Living Paintings</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/navigation.js"></script><script type="module" src="/schedule-editor.js"></script></head><body>
   <a href="#content" class="skip-link">Skip to content</a>
   <header class="masthead"><div class="masthead-inner">
     <a class="brand" href="/"><span aria-hidden="true" class="brand-mark"></span>Living Paintings</a>
     <nav aria-label="Studio"><a href="/"${current === 'review' ? ' aria-current="page"' : ''}>Artwork review</a>
+      <a href="/personas"${current === 'personas' ? ' aria-current="page"' : ''}>Characters</a>
       <a href="/schedule"${current === 'schedule' ? ' aria-current="page"' : ''}>Schedule</a>
       <a href="/timeline"${current === 'timeline' ? ' aria-current="page"' : ''}>Playback timeline</a></nav>
     <span class="local"><span aria-hidden="true"></span>Private pilot</span>
@@ -99,8 +100,12 @@ const contextFields = [
   ['Weather', ['clear', 'rain', 'wind', 'fog', 'foggy', 'cloudy', 'snow', 'storm', 'after-storm']],
 ] as const;
 
-function metadata(painting: Painting, candidate: Candidate, revision: Revision | undefined) {
-  const personas = candidate.personas.map((id) => painting.personas.find((persona) => persona.id === id)?.name ?? id);
+function metadata(paintings: Painting[], painting: Painting, candidate: Candidate, revision: Revision | undefined) {
+  const personas = candidate.personas.map(id => {
+    const home = paintings.find(item => item.personas.some(persona => persona.id === id));
+    const name = home?.personas.find(persona => persona.id === id)?.name ?? id;
+    return home && home.id !== painting.id ? `${name} (cameo from ${home.name})` : name;
+  });
   const tags = new Set(candidate.context_tags);
   const context = contextFields.map(([label, values]) => {
     const matches = values.filter((value) => tags.delete(value));
@@ -185,7 +190,7 @@ export function renderReview(locations: Locations, paintings: Painting[], candid
   const selectedReview = candidate ? `<div class="workbench"><div class="art-top">${tabs}<span>Source ${esc(revisionId)}</span></div>
     <div class="comparison">${sourcePanel}${artworkPanel('Generated image', master ? `/media/master/${encoded(candidate.id)}` : undefined, `Generated image for ${painting.name}`)}</div>
     <section class="detail" aria-labelledby="decision-title"><div class="detail-title"><div><h3 id="decision-title">${candidate.reviewTitle ? esc(candidate.reviewTitle) : candidate.chapter ? `${esc(titleCase(candidate.chapter))} · Moment ${candidate.position}` : candidateKind(candidate)}</h3></div>${status(candidate)}</div>
-    <div class="detail-grid">${metadata(painting, candidate, revision)}${painting.variations_allowed ? reviewDecision(candidate, Boolean(reference && master), saved, nextPainting) : '<p class="availability-note">This painting is restricted to originals.</p>'}</div>
+    <div class="detail-grid">${metadata(paintings, painting, candidate, revision)}${painting.variations_allowed ? reviewDecision(candidate, Boolean(reference && master), saved, nextPainting) : '<p class="availability-note">This painting is restricted to originals.</p>'}</div>
     </section></div>` : `<div class="workbench"><div class="art-top">${tabs}<span>Source ${esc(revisionId)}</span></div>
     <div class="comparison ${painting.variations_allowed ? '' : 'single'}">${sourcePanel}${painting.variations_allowed ? `<section class="empty-pane"><span aria-hidden="true" class="placeholder-mark"></span><h3>${esc(emptyTitle)}</h3><p>${esc(emptyBody)}</p></section>` : ''}</div>
     ${revision?.quality_notes ? `<section class="source-notes"><h3>Source notes</h3><p>${esc(revision.quality_notes)}</p></section>` : ''}</div>`;

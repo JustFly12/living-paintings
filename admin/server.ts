@@ -12,6 +12,7 @@ import type { Filter, Locations, Media } from './catalogue.ts';
 import { chapterNoteLimit, writeChapterFeedback } from './chapter.ts';
 import { chapterUrl } from './chapter-view.ts';
 import { hasPhotoPreview, photoBytes } from './media.ts';
+import { personaMedia, renderPersonas } from './personas.ts';
 import { loadTimeline } from './timeline.ts';
 import { timelineImages } from './timeline-previews.ts';
 import { renderError, renderReview, renderTimeline, reviewUrl } from './views.ts';
@@ -34,7 +35,7 @@ if (!/^\d+$/.test(values.port) || port > 65535) throw new Error('Use a port betw
 
 const host = '127.0.0.1';
 let origin: string;
-const css = ['./studio.css', './intent.css', './timeline.css', './chapter.css', './schedule.css']
+const css = ['./studio.css', './intent.css', './timeline.css', './chapter.css', './schedule.css', './personas.css']
   .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
 const navigation = stripTypeScriptTypes(readFileSync(new URL('./navigation.ts', import.meta.url), 'utf8'));
 const scheduleEditor = stripTypeScriptTypes(readFileSync(new URL('./schedule-editor.ts', import.meta.url), 'utf8'));
@@ -200,6 +201,14 @@ async function serve(request: IncomingMessage, response: ServerResponse) {
   if (url.pathname === '/schedule-time.ts') return send(response, 200, 'text/javascript; charset=utf-8', scheduleTime);
   if (url.pathname === '/navigation.js') return send(response, 200, 'text/javascript; charset=utf-8', navigation);
   if (url.pathname === '/studio.css') return send(response, 200, 'text/css; charset=utf-8', css);
+  if (url.pathname === '/personas') return send(response, 200, html, renderPersonas(locations));
+  const personaRoute = url.pathname.match(/^\/media\/persona\/([^/]+)$/);
+  if (personaRoute) {
+    let personaId: string;
+    try { personaId = decodeURIComponent(personaRoute[1]); }
+    catch { return send(response, 404, plain, 'Image unavailable'); }
+    return media(response, personaMedia(locations, personaId));
+  }
   if (url.pathname === '/timeline') {
     try {
       const events = loadTimeline(locations.timeline);

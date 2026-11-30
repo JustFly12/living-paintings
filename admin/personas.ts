@@ -26,5 +26,5 @@ export function renderPersonas(locations: Locations): string {
     }).join('');
     return cards ? `<section class="persona-group"><h2><a href="/?painting=${encodeURIComponent(painting.id)}">${esc(painting.name)}</a></h2><div class="persona-grid">${cards}</div></section>` : '';
   }).join('');
-  return page('Characters', 'personas' as any, `<link rel="stylesheet" href="/personas.css"><header><h1>Characters</h1><p>References come from the paintings. Surrounding objects are context; choose any cameo with care.</p></header>${index ? '' : '<p>Private reference images are unavailable or need to be regenerated.</p>'}${groups}`);
+  return page('Characters', 'personas', `<header><h1>Characters</h1><p>References come from the paintings. Surrounding objects are context; choose any cameo with care.</p></header>${index ? '' : '<p>Private reference images are unavailable or need to be regenerated.</p>'}${groups}`);
 }
