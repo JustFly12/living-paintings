@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "references": {
+    "LP01:fern": {
+      "painting_id": "LP01",
+      "source_revision": "r1",
+      "source_sha256": "019121c636c1dedd5280afb65b18b2b83176a1bc676428433043800ac00b2545",
+      "crop_normalized": [
+        0.58,
+        0.56,
+        0.74,
+        0.69
+      ],
+      "use_note": "Provisional figure; identity and cross-painting use require curator review.",
+      "reuse": "source-only"
+    },
+    "LP02:maris": {
+      "painting_id": "LP02",
+      "source_revision": "r1",
+      "source_sha256": "970252dd686a9db5a254a69766ef46b96c0172cba8b9e39cfc07f903f63a03a8",
+      "crop_normalized": [
+        0,
+        0.53,
+        0.47,
+        0.92
+      ],
+      "use_note": "Mermaid with board and surrounding water; distinguish character from scene context.",
+      "reuse": "cameo"
+    },
+    "LP02:lime": {
+      "painting_id": "LP02",
+      "source_revision": "r1",
+      "source_sha256": "970252dd686a9db5a254a69766ef46b96c0172cba8b9e39cfc07f903f63a03a8",
+      "crop_normalized": [
+        0.72,
+        0.57,
+        0.98,
+        0.71
+      ],
+      "use_note": "Fish with surrounding water; preserve source brushwork.",
+      "reuse": "cameo"
+    },
+    "LP02:amber": {
+      "painting_id": "LP02",
+      "source_revision": "r1",
+      "source_sha256": "970252dd686a9db5a254a69766ef46b96c0172cba8b9e39cfc07f903f63a03a8",
+      "crop_normalized": [
+        0.35,
+        0.76,
+        0.58,
+        0.87
+      ],
+      "use_note": "Fish with surrounding water; preserve source brushwork.",
+      "reuse": "cameo"
+    },
+    "LP03:vale": {
+      "painting_id": "LP03",
+      "source_revision": "r1",
+      "source_sha256": "9101015d079e801565dfcb91b7b802d41ead076bd79abdfc6fa7284112b9b837",
+      "crop_normalized": [
+        0,
+        0.25,
+        1,
+        0.65
+      ],
+      "use_note": "Glare and cropped extremities; originals and fidelity checks only pending reshoot and curator approval.",
+      "reuse": "source-only"
+    },
+    "LP04:dealer": {
+      "painting_id": "LP04",
+      "source_revision": "r1",
+      "source_sha256": "b4dc177c2376ece362448f924582d4cab3efbe0d51e69f5cbc90f07096c40bea",
+      "crop_normalized": [
+        0,
+        0,
+        1,
+        0.35
+      ],
+      "use_note": "Only partial player and surrounding table visible; do not infer unseen features.",
+      "reuse": "source-only"
+    },
+    "LP04:blue-sleeves": {
+      "painting_id": "LP04",
+      "source_revision": "r1",
+      "source_sha256": "b4dc177c2376ece362448f924582d4cab3efbe0d51e69f5cbc90f07096c40bea",
+      "crop_normalized": [
+        0,
+        0.48,
+        1,
+        1
+      ],
+      "use_note": "Only partial player, cards and table visible; do not infer unseen features.",
+      "reuse": "source-only"
+    }
+  }
+}

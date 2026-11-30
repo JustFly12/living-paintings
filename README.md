@@ -26,6 +26,10 @@ From this checkout, run `python3 -m playback simulate` with Python 3.9 or newer.
 
 The [four-painting catalogue](pilot-manifest.json) records stable painting IDs, source revisions, cast and file checksums. Follow [pilot intake](docs/pilot-intake.md) to restore the exact originals from Downloads and reproduce the corrected references. LP03 is restricted to original playback and fidelity checks pending a daylight reshoot.
 
+## Persona references
+
+[Create and inspect private persona crops](docs/persona-references.md) from the corrected pilot references for future reviewed cameos.
+
 ## Content preparation
 
 Use the [LP04 baseline and LP02 chapter briefs](docs/content-pilot.md) for generation. The [local review CLI](docs/preparation.md) imports returned masters and ties each decision to a painting and source revision.
