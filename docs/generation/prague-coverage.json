@@ -1,0 +1,167 @@
+[
+  {
+    "id": "spring-clear-morning",
+    "mode": "variation",
+    "painting": "LP01",
+    "context": { "season": "spring", "daypart": "morning", "weather": "clear" },
+    "personas": [],
+    "visible_cues": [
+      "Catch the young leaves with a few strokes of low warm light.",
+      "Keep the shaded ground cool and let the existing opening carry the light."
+    ],
+    "review": {
+      "title": "First green in the clearing",
+      "intent": "Show a bright spring morning with the original forest opening and brushwork intact."
+    }
+  },
+  {
+    "id": "spring-rain-afternoon",
+    "mode": "variation",
+    "painting": "LP01",
+    "context": { "season": "spring", "daypart": "afternoon", "weather": "rain" },
+    "personas": [],
+    "visible_cues": [
+      "Deepen the colors where rain has darkened the ground and bark.",
+      "Use a few fine pale strokes across the open air to make light rain visible."
+    ],
+    "review": {
+      "title": "A passing spring shower",
+      "intent": "Show everyday rain under diffuse afternoon light, with the original forest shapes still easy to recognize."
+    }
+  },
+  {
+    "id": "summer-partly-cloudy-afternoon",
+    "mode": "variation",
+    "painting": "LP01",
+    "context": { "season": "summer", "daypart": "afternoon", "weather": "cloudy" },
+    "personas": [],
+    "visible_cues": [
+      "Let one broad patch of light break through over the clearing while the trees stay in soft shade.",
+      "Use fuller summer greens and vary the light with broad strokes at the original scale."
+    ],
+    "review": {
+      "title": "Sun between the clouds",
+      "intent": "Show partly cloudy summer light with passing shade and a bright patch in the clearing."
+    }
+  },
+  {
+    "id": "summer-clear-sunset",
+    "mode": "variation",
+    "painting": "LP02",
+    "context": { "season": "summer", "daypart": "sunset", "weather": "clear" },
+    "personas": [],
+    "visible_cues": [
+      "Carry a warm band of sunset color through the existing horizon and a few broken reflections.",
+      "Keep the pink form, red starfish and curved shapes in their original positions."
+    ],
+    "review": {
+      "title": "Summer afterglow",
+      "intent": "Give the existing sunset scene the warmth of a clear summer evening."
+    }
+  },
+  {
+    "id": "summer-thunderstorm-evening",
+    "mode": "variation",
+    "painting": "LP02",
+    "context": { "season": "summer", "daypart": "evening", "weather": "thunderstorm" },
+    "personas": [],
+    "visible_cues": [
+      "Lay a dark bank of clouds behind the existing curved forms and suggest distant lightning with a thin stroke.",
+      "Break the bright reflection into short marks on the water while retaining the pink form and red starfish."
+    ],
+    "review": {
+      "title": "Thunder on the horizon",
+      "intent": "Use the palette and horizon to make an occasional summer thunderstorm readable while preserving the painting's composition."
+    }
+  },
+  {
+    "id": "autumn-overcast-midday",
+    "mode": "variation",
+    "painting": "LP01",
+    "context": { "season": "autumn", "daypart": "midday", "weather": "cloudy" },
+    "personas": [],
+    "visible_cues": [
+      "Put muted amber and rust into the foliage and scatter a few broad leaf marks on the ground.",
+      "Use broad, cool grey light with soft shadows at the original forest edge."
+    ],
+    "review": {
+      "title": "Grey sky, copper leaves",
+      "intent": "Make an ordinary overcast autumn scene that can recur in the library."
+    }
+  },
+  {
+    "id": "autumn-light-fog-dawn",
+    "mode": "variation",
+    "painting": "LP01",
+    "context": { "season": "autumn", "daypart": "dawn", "weather": "fog" },
+    "personas": [],
+    "visible_cues": [
+      "Soften the distant tree edges with a translucent grey wash while keeping their silhouettes visible.",
+      "Lift the opening with pale dawn light and leave ochre leaf tones near the viewer."
+    ],
+    "review": {
+      "title": "A veil at first light",
+      "intent": "Show ordinary autumn fog with the depth of the clearing still legible."
+    }
+  },
+  {
+    "id": "autumn-dense-fog-morning",
+    "mode": "variation",
+    "painting": "LP01",
+    "context": { "season": "autumn", "daypart": "morning", "weather": "dense-fog" },
+    "personas": [],
+    "visible_cues": [
+      "Let the far tree shapes nearly disappear in cool pale fog while the nearest trunks still anchor the scene.",
+      "Carry a few subdued autumn colors in the foreground leaves and keep the original crop."
+    ],
+    "review": {
+      "title": "The far trees disappear",
+      "intent": "Show the unusually restricted view of a dense autumn fog morning."
+    }
+  },
+  {
+    "id": "autumn-rain-night",
+    "mode": "variation",
+    "painting": "LP04",
+    "context": { "season": "autumn", "daypart": "night", "weather": "rain" },
+    "personas": [],
+    "visible_cues": [
+      "Use a warm pool of light across the fan of cards and cool, blurred highlights near the edge of the table to suggest a rainy night.",
+      "Preserve the cropped player, the hands, the painted card marks and the striped surfaces."
+    ],
+    "review": {
+      "title": "Cards on a rainy night",
+      "intent": "Let warm table light and soft cool reflections suggest a game indoors during evening rain within the existing tight crop."
+    }
+  },
+  {
+    "id": "winter-snow-morning",
+    "mode": "variation",
+    "painting": "LP01",
+    "context": { "season": "winter", "daypart": "morning", "weather": "snow" },
+    "personas": [],
+    "visible_cues": [
+      "Dot a few flakes through the recognizable opening and suggest a light dusting on the ground.",
+      "Keep trunk edges readable in soft, grey winter light."
+    ],
+    "review": {
+      "title": "Snow settling in the clearing",
+      "intent": "Show gentle, ordinary snowfall so the scene can fit a wide range of winter snow days."
+    }
+  },
+  {
+    "id": "winter-snowstorm-dusk",
+    "mode": "variation",
+    "painting": "LP01",
+    "context": { "season": "winter", "daypart": "dusk", "weather": "snowstorm" },
+    "personas": [],
+    "visible_cues": [
+      "Use oblique snow strokes and softened background trunks to suggest strong wind and reduced visibility.",
+      "Keep familiar foreground shapes clear enough to identify the original clearing in dim blue-grey light."
+    ],
+    "review": {
+      "title": "Snowstorm at dusk",
+      "intent": "Plan a rare, dramatic winter scene with wind-driven snow and a shortened view into the forest."
+    }
+  }
+]

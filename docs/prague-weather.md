@@ -47,6 +47,8 @@ Use the season for landscape details, local light for the time-of-day variant, a
 
 Spring suits a mix of bright or partly cloudy scenes and rain. Summer suits the brightest weather assets with a shared thunder option for afternoons and evenings. Autumn supports grey rainy scenes and a foggy morning. Winter supports grey skies and falling snow. Use a recent observation or forecast valid at the scheduled time for a weather-specific selection. A daily thunder forecast can cover many dry slots. See the [local playback pilot](playback.md) for the schedule and the stale-weather fallback.
 
+The [eleven-scene generation plan](generation/prague-coverage.json) combines these conditions in draft briefs for three eligible paintings. The rare scenes use precise weather tags. Mapping forecast inputs to those tags at a scheduled slot is future work.
+
 ## Source and reproduction
 
 Analysis verified 2026-11-30. The station is **Prague/Ruzyně airport, LKPR / NOAA ISD 115180-99999**, roughly 10 km west of Prague Castle. The airport files report local conditions around the runways. Fog, snow and convective showers elsewhere in Prague can differ. [Czech aeronautical information publication](https://aim.rlp.cz/eaip/html/eAIP/LK-AD-2.LKPR-en-GB.html) · [ČHMÚ station](https://www.chmi.cz/w/p1pruz01-praha-ruzyne)
