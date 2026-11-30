@@ -10,6 +10,7 @@ import { loadCandidates, loadPaintings, masterMedia, matchesRevision, sourceMedi
 import { loadSchedule } from './schedule-store.ts';
 import { checkManifest, digest, digestPattern, parseJSON, readIndex, requireValue, sha256 } from '../snapshot/index.mts';
 import { object, string } from '../snapshot/manifest.mts';
+import { loadPersonaReferences } from '../scripts/persona-references.ts';
 
 const catalogue = 'pilot-manifest.json';
 const privateTree = 'private';
@@ -86,6 +87,29 @@ function revisionNames(root: string): string[] {
   return readdirSync(folder).filter(name => name.length === 64 && digestPattern.test(name)).sort();
 }
 
+const slug = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
+function generationPaths(root: string): string[] {
+  const base = 'private/generation';
+  if (!lstatSync(join(root, base), { throwIfNoEntry: false })) return [];
+  const folder = safePath(root, base);
+  requireValue(lstatSync(folder).isDirectory(), 'Expected a generation directory');
+  const paths: string[] = [];
+  for (const plan of readdirSync(folder).filter(name => slug.test(name)).sort()) {
+    const dir = safePath(root, `${base}/${plan}`);
+    requireValue(lstatSync(dir).isDirectory(), `Expected a plan directory: ${plan}`);
+    for (const file of readdirSync(dir).sort()) {
+      const match = /^(.*)\.json$/.exec(file);
+      if (!match || !slug.test(match[1])) continue;
+      const path = `${base}/${plan}/${file}`;
+      const job = parseJSON(readFile(root, path)) as any;
+      requireValue(job && job.schema_version === 1 && job.plan_id === plan && job.scene_id === match[1]
+        && ['variation', 'retry', 'story'].includes(job.mode), `Invalid generation brief: ${path}`);
+      paths.push(path);
+    }
+  }
+  return paths;
+}
+
 function catalogueFiles(root: string): Inventory {
   const files: Inventory = new Map([[catalogue, undefined]]);
   const privateDir = safePath(root, privateTree);
@@ -108,6 +132,18 @@ function catalogueFiles(root: string): Inventory {
     }
   }
 
+  const personaIndexPath = 'private/persona-references/index.json';
+  if (lstatSync(join(root, personaIndexPath), { throwIfNoEntry: false })) {
+    regular(root, personaIndexPath);
+    const index = loadPersonaReferences(root);
+    files.set(personaIndexPath, undefined);
+    for (const reference of Object.values(index.references)) {
+      regular(root, reference.path);
+      addFile(files, reference.path, { sha256: reference.sha256 });
+    }
+  }
+  for (const path of generationPaths(root)) files.set(path, undefined);
+
   for (const name of databasePaths) {
     if (lstatSync(join(root, name), { throwIfNoEntry: false })) {
       regular(root, name);
@@ -115,6 +151,11 @@ function catalogueFiles(root: string): Inventory {
     }
   }
   for (const candidate of loadCandidates(privateDir)) {
+    if (candidate.prompt_version?.startsWith('private/generation/')) {
+      const brief = candidate as typeof candidate & { scene_brief_sha256?: string };
+      requireValue(files.has(candidate.prompt_version), `Missing managed generation brief for candidate ${candidate.id}`);
+      addFile(files, candidate.prompt_version, { sha256: digest(brief.scene_brief_sha256, candidate.id) });
+    }
     const painting = paintings.find(painting => painting.id === candidate.painting_id);
     const revision = painting?.revisions.find(revision => revision.id === candidate.source_revision);
     requireValue(matchesRevision(candidate, revision), `Source revision mismatch for candidate ${candidate.id}`);
@@ -184,6 +225,8 @@ function checkInventory(root: string, entries: Entry[]) {
 
 async function createBackup(source: string, stage: string): Promise<Entry[]> {
   const branches = revisionNames(source);
+  const briefs = generationPaths(source);
+  const hasPersonaIndex = !!lstatSync(join(source, 'private/persona-references/index.json'), { throwIfNoEntry: false });
   const paths = [catalogue, ...databasePaths].filter(name => lstatSync(join(source, name), { throwIfNoEntry: false }));
   const stamps = new Map(paths.map(name => [name, fileStamp(lstatSync(regular(source, name)))]));
   const databases = new Map<string, { db: DatabaseSync; version: ReturnType<typeof dataVersion> }>();
@@ -227,6 +270,8 @@ async function createBackup(source: string, stage: string): Promise<Entry[]> {
         copy(stage, name, body);
       }
     }
+    requireValue(JSON.stringify(briefs) === JSON.stringify(generationPaths(source)), 'Generation briefs changed during backup');
+    requireValue(hasPersonaIndex === !!lstatSync(join(source, 'private/persona-references/index.json'), { throwIfNoEntry: false }), 'Persona index changed during backup');
     requireValue(JSON.stringify(branches) === JSON.stringify(revisionNames(source)),
       'Prepared frame revisions changed during backup');
     for (const [name, stamp] of stamps) {

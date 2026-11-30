@@ -157,3 +157,58 @@ test('protects existing and nested destinations and refuses a symlink inside the
   assert.match(linked.stderr, /symlink|symbolic link/i);
   assert.equal(existsSync(restored), false);
 });
+
+test('backs up managed persona crops and generation receipts but excludes scratch files', t => {
+  const { project, source, backup, restored, run } = setup(t);
+  const catalog = JSON.parse(readFileSync(source.catalog, 'utf8'));
+  mkdirSync(join(source.privateDir, 'references')); mkdirSync(join(source.privateDir, 'persona-references'));
+  writeFileSync(join(source.privateDir, 'references/reference.png'), reference);
+  catalog.paintings[0].revisions[0].reference.path = 'private/references/reference.png';
+  catalog.paintings[0].personas = [{id:'LP01:fern',name:'Fern',description:'fixture'}];
+  writeFileSync(source.catalog, JSON.stringify(catalog));
+  const crop = 'synthetic persona crop';
+  writeFileSync(join(source.privateDir, 'persona-references/LP01-fern-r1.png'), crop);
+  const entry = {path:'private/persona-references/LP01-fern-r1.png',sha256:digest(crop),painting_id:'LP01',source_revision:'r1',source_path:'private/references/reference.png',source_sha256:digest(reference),crop_normalized:[0,0,1,1],reuse:'source-only',use_note:'fixture'};
+  writeFileSync(join(source.privateDir, 'persona-references/index.json'), JSON.stringify({schema_version:1,references:{'LP01:fern':entry}}));
+  mkdirSync(join(source.privateDir, 'generation/plan-one'), {recursive:true});
+  writeFileSync(join(source.privateDir, 'generation/plan-one/scene-one.json'), JSON.stringify({schema_version:1,plan_id:'plan-one',scene_id:'scene-one',mode:'variation'}));
+  writeFileSync(join(source.privateDir, 'generation/plan-one/scratch.tmp'), 'secret');
+  writeFileSync(join(source.privateDir, 'persona-references/scratch.png'), 'unindexed');
+  const saved=run('backup','--project',project,'--destination',backup);
+  assert.equal(saved.status,0,saved.stderr);
+  assert.equal(existsSync(join(backup,'private/generation/plan-one/scene-one.json')),true);
+  assert.equal(existsSync(join(backup,'private/generation/plan-one/scratch.tmp')),false);
+  assert.equal(existsSync(join(backup,'private/persona-references/scratch.png')),false);
+  assert.equal(run('restore','--backup',backup,'--destination',restored).status,0);
+  assert.equal(readFileSync(join(restored,entry.path),'utf8'),crop);
+  assert.equal(JSON.parse(readFileSync(join(restored,'private/generation/plan-one/scene-one.json'),'utf8')).scene_id,'scene-one');
+  writeFileSync(join(backup,entry.path),'damaged crop');
+  const badRestore=run('restore','--backup',backup,'--destination',join(project,'../damaged-restore'));
+  assert.equal(badRestore.status,1); assert.match(badRestore.stderr,/hash|sha256/i);
+});
+
+test('rejects invalid managed briefs and symlinked generation plans', t => {
+  const { project, source, backup, restored, run } = setup(t);
+  const generation = join(source.privateDir, 'generation');
+  mkdirSync(join(generation, 'trial'), {recursive:true});
+  writeFileSync(join(generation,'trial','scene.json'), JSON.stringify({schema_version:1,plan_id:'wrong',scene_id:'scene',mode:'variation'}));
+  const invalid=run('backup','--project',project,'--destination',backup);
+  assert.equal(invalid.status,1); assert.match(invalid.stderr,/invalid generation brief/i);
+  rmSync(join(generation,'trial'),{recursive:true});
+  mkdirSync(restored); symlinkSync(restored,join(generation,'trial'));
+  const linked=run('backup','--project',project,'--destination',backup);
+  assert.equal(linked.status,1); assert.match(linked.stderr,/symbolic link/i);
+});
+
+test('requires an imported candidate’s private generation brief to match its recorded hash', t => {
+  const {project,source,backup,review,run}=setup(t);
+  mkdirSync(join(source.privateDir,'generation/trial'),{recursive:true});
+  const brief=JSON.stringify({schema_version:1,plan_id:'trial',scene_id:'scene',mode:'variation'});
+  writeFileSync(join(source.privateDir,'generation/trial/scene.json'),brief);
+  const row=review.prepare('SELECT metadata FROM candidates WHERE id=?').get('synthetic-frame')!;
+  const metadata=JSON.parse(String(row.metadata));
+  Object.assign(metadata,{prompt_version:'private/generation/trial/scene.json',scene_brief_sha256:digest('different')});
+  review.prepare('UPDATE candidates SET metadata=? WHERE id=?').run(JSON.stringify(metadata),'synthetic-frame');
+  const result=run('backup','--project',project,'--destination',backup);
+  assert.equal(result.status,1); assert.match(result.stderr,/sha256|checksum/i);
+});
