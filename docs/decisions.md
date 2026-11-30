@@ -82,3 +82,9 @@ Use hour and minute menus with one-minute precision in each schedule editor. Sug
 One device credential reads one explicitly assigned revision. The operator verifies and assigns a prepared library as a separate action so testing a new studio schedule cannot change what the frame downloads. A pull checks TLS, reads the current assignment, reuses verified local files when available and activates the complete revision transactionally. Device browsing remains local.
 
 GPT-6.2 Sol at high effort implemented the HTTPS service and device pull in parallel. The coordinator integrated assignment, recovery and end-to-end verification. [Delivery guide](../snapshot/delivery.md)
+
+## 2026-11-30 · Batch generation, visual identity and weather
+
+Store actual source-pixel crops with a painting revision and checksum. Eligibility for a proposed cameo depends on visual identification. The curator decides whether the rendered result works in the destination painting. Keep the images and review notes private. Use an immutable job per scene, with independent scope for a frame retry or a whole-story revision. Returned pictures enter pending review. [Generation and review](generation-pipeline.md)
+
+Select scenes using ten years of routine Prague/Ruzyně observations, with common light and weather first and rare weather as explicit exceptions. Preserve the exact condition on published art. GPT-6.1 Terra High inspected the sources and made the seven portrait crops. GPT-6.2 Sol High handled the generation planner and, in a separate assignment, the weather analysis and coverage batch. The coordinator integrated review, backup and playback. [Climate evidence](prague-weather.md)

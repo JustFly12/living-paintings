@@ -101,8 +101,8 @@ image for one rejected story moment should use a targeted retry. A revised
 sequence needs a deliberate new story draft and a fresh story ID.
 
 Follow the [studio recovery guide](../../admin/recovery.md) for the catalogue,
-masters, and frame library. Preserve private scene plans, brief directories,
-unimported masters and actual prompt records alongside that backup. The
+masters, indexed persona crops, saved generation briefs and frame library.
+Preserve private scene-plan inputs, unimported masters and actual provider prompt records alongside that backup. The
 planner can reproduce briefs only from the same source assets, persona
 references and review notes. Restore the saved briefs when the curator notes
 have changed since the original generation.

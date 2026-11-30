@@ -1,4 +1,10 @@
-# Pilot status · 29 November 2026
+# Pilot status
+
+## 30 November 2026 · Creative pipeline
+
+All nine first-pass images have a curator decision, with five approved and four declined. The character gallery displays seven source portraits. Three are available for proposed cross-painting cameos. A real private planning run produced fourteen jobs, including eleven Prague weather scenes, a Card Table cameo, a spring rain variation and an opening Mermaid retry. The retry has the individual note and the two approved sibling frames. Rendering these jobs, reviewing the results, deploying hosted delivery and checking the physical frame are open. [Creative pipeline](generation-pipeline.md)
+
+## 29 November 2026 · Initial pilot
 
 ## Verified in this checkout
 

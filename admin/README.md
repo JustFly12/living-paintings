@@ -90,3 +90,7 @@ the timeline. Paths in a fixture manifest are relative to the manifest and must
 resolve into its designated private directory.
 
 With Playwright and Google Chrome installed, run the browser navigation regression from the project root with `node --test admin/tests/navigation.browser.mts`. It starts its own disposable studio.
+
+## Character reference pictures
+
+Open **Characters** to browse portraits grouped by original painting. Each entry shows a crop of source pixels, the character's identity and its permitted use. Open the portrait for the full crop or the painting name for artwork review. An approved image's metadata identifies visible cameos by name and source painting. [Gallery](http://127.0.0.1:4177/personas) · [Intake and generation](../docs/generation-pipeline.md)

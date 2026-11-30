@@ -1,5 +1,7 @@
 # Living Paintings
 
+[From painting intake to review and regeneration](docs/generation-pipeline.md) · [Private character gallery](http://127.0.0.1:4177/personas)
+
 A private picture frame for a painter. It opens with her originals and can later show approved variations and stories. The Raspberry Pi is intended to keep displaying the collection through a network outage.
 
 ## Review the generated pilot artwork
