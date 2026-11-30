@@ -128,8 +128,14 @@ test('retries one rejected position with both private notes and approved sibling
   assert.match(againstApproved.stderr, /rejected/i);
 });
 
-test('a revised whole story has its own ID and imports under fresh contiguous positions', t => {
+test('a revised whole story carries all prior versions by source position into a separate draft', t => {
   const f = fixture(t);
+  const alternate = sha256('another M1 version');
+  const reviews = new DatabaseSync(f.dbPath);
+  reviews.prepare('INSERT INTO candidates VALUES (?, ?, ?, ?)').run(alternate, JSON.stringify({
+    painting_id: 'LP02', source_revision: 'r1', chapter, position: 1,
+  }), 'approved', 'Keep the clearer stripes from this version.');
+  reviews.close();
   const before = readFileSync(f.dbPath);
   const scenes = [2, 1].map(position => {
     const { retry_of, ...details } = retry;
@@ -148,6 +154,19 @@ test('a revised whole story has its own ID and imports under fresh contiguous po
     assert.deepEqual(job.story, { id: 'under-the-board-v2', position, revises: chapter });
     assert.equal(job.retry_of, null);
     assert.equal(job.feedback.story_note, 'Hold the horizon across all three moments.');
+    assert.equal(job.feedback.individual_note, null);
+    const moments = job.feedback.original_moments;
+    assert.deepEqual(moments.map((moment: { source_position: number }) => moment.source_position), [1, 2]);
+    assert.equal(moments[0].versions.length, 2);
+    assert.deepEqual(moments[0].versions.find((version: { candidate_id: string }) => version.candidate_id === rejected), {
+      candidate_id: rejected, source_revision: 'r1', decision: 'rejected', note: 'Move the fish farther from the board.',
+    });
+    assert.deepEqual(moments[0].versions.find((version: { candidate_id: string }) => version.candidate_id === alternate), {
+      candidate_id: alternate, source_revision: 'r1', decision: 'approved', note: 'Keep the clearer stripes from this version.',
+    });
+    assert.deepEqual(moments[1].versions, [{
+      candidate_id: approved, source_revision: 'r1', decision: 'approved', note: 'The middle frame reads well.',
+    }]);
   }
   assert.deepEqual(readFileSync(f.dbPath), before);
   assert.equal(f.job('trial', 'draft-m2').continuity.previous_scene_id, 'draft-m1');

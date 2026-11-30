@@ -6,6 +6,29 @@ import { loadPersonaReferences } from '../scripts/persona-references.ts';
 import { candidateReference, loadReviews, verifiedAsset, verifyPrivateDirectory, writePlan } from './brief-store.ts';
 import { parseScenePlan, slug } from './scene-plan.ts';
 
+function originalMoments(candidates: Candidate[]) {
+  const positions = new Map<number, {
+    candidate_id: string;
+    source_revision: string;
+    decision: Candidate['decision'];
+    note: string | null;
+  }[]>();
+  for (const candidate of candidates) {
+    if (candidate.position === null) continue;
+    const versions = positions.get(candidate.position) ?? [];
+    versions.push({
+      candidate_id: candidate.id,
+      source_revision: candidate.source_revision,
+      decision: candidate.decision,
+      note: candidate.review_note,
+    });
+    positions.set(candidate.position, versions);
+  }
+  return [...positions]
+    .sort(([left], [right]) => left - right)
+    .map(([source_position, versions]) => ({ source_position, versions }));
+}
+
 function buildPlan(root: string, planId: string, input: unknown) {
   const scenes = parseScenePlan(input);
   verifyPrivateDirectory(root);
@@ -69,9 +92,10 @@ function buildPlan(root: string, planId: string, input: unknown) {
       const sourceStory = scene.story?.revises ?? target?.chapter;
       const chapterCandidates = (chapter: string) =>
         candidates.filter(candidate => candidate.painting_id === painting.id && candidate.chapter === chapter);
+      const priorStoryCandidates = scene.story?.revises ? chapterCandidates(scene.story.revises) : undefined;
       let previousSceneId: string | undefined;
       if (scene.story) {
-        if (scene.story.revises && !chapterCandidates(scene.story.revises).length) {
+        if (priorStoryCandidates?.length === 0) {
           throw new Error(`Unknown story to revise: ${scene.story.revises}`);
         }
         const key = `${painting.id}/${scene.story.id}`;
@@ -83,6 +107,7 @@ function buildPlan(root: string, planId: string, input: unknown) {
       const feedback = target || sourceStory ? {
         story_note: sourceStory ? storyNotes.get(`${painting.id}/${sourceStory}`) ?? null : null,
         individual_note: target?.review_note ?? null,
+        ...(priorStoryCandidates && { original_moments: originalMoments(priorStoryCandidates) }),
       } : undefined;
       const continuity = target ? {
         selected_candidate: candidateReference(root, target),
@@ -101,7 +126,7 @@ function buildPlan(root: string, planId: string, input: unknown) {
         ...(scene.review.easterEggDetail ? [`Intentional Easter egg: ${scene.review.easterEggDetail}`] : []),
         ...(story ? [`Story ${story.id}, moment ${story.position}. Keep the composition and recurring cast continuous with the sequence.`] : []),
         ...(target ? ['Plan one replacement for the selected image. Apply the individual note and any story note in feedback when preparing the actual generation prompt. Use approved siblings as continuity references.'] : []),
-        ...(scene.story?.revises ? ['Draft a new sequence. Apply the original story note in feedback when preparing the actual generation prompt.'] : []),
+        ...(scene.story?.revises ? ['Draft a new sequence using the original story note and frame feedback. Use the original positions to locate the relevant versions and decide how the notes apply to this moment.'] : []),
         ...(previousSceneId ? [`Compare this moment with the output from ${previousSceneId} once available.`] : []),
       ];
       const job = {

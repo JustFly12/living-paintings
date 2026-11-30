@@ -60,8 +60,12 @@ Each JSON entry supplies:
 2. For a retry, use the selected master to diagnose the change and the
    approved siblings to compare the new image with the existing sequence.
    Apply both the story note and the individual note when they are present in
-   **feedback**. Whole-story revisions carry forward the original story note.
-   The notes are private. Translate them into the visual instructions needed
+   **feedback**. Each whole-story revision brief carries the original story
+   note and every prior frame version's decision and note in
+   **feedback.original_moments**, grouped by original story position. When
+   moments move or change, check the original beat before applying any
+   frame-specific feedback. The notes are private. Translate them into the
+   visual instructions needed
    for the selected workflow. Keep the private brief and note text local.
 3. Save each returned master under `private/inbox/`. Record the exact
    generation prompt and references used alongside it. Record the provider
