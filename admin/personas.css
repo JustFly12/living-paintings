@@ -1,0 +1,10 @@
+.persona-group { margin-block: 2rem; }
+.persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.persona-card { border: 1px solid #d8d0c4; border-radius: .65rem; overflow: hidden; background: #fff; }
+.persona-picture { height: 15rem; background: #eee9e0; display: grid; place-items: center; }
+.persona-picture a { width: 100%; height: 100%; display: grid; place-items: center; }
+.persona-picture img { width: 100%; height: 100%; object-fit: contain; }
+.persona-copy { padding: 1rem; }
+.persona-copy h3 { margin: 0 0 .5rem; }
+.persona-copy p { margin: .5rem 0; }
+.persona-eligibility { font-weight: 700; }

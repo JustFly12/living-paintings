@@ -18,18 +18,19 @@ export function validateReference(entry: Pick<Recipe, 'painting_id' | 'source_re
 const sha = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 export type PersonaReference = Recipe & { path: string; sha256: string; source_path: string };
 export type PersonaReferenceIndex = { schema_version: 1; references: Record<string, PersonaReference> };
-export function loadPersonaReferences(root: string): PersonaReferenceIndex {
+export function loadPersonaReferences(root: string, options: { catalog?: string; privateDir?: string } = {}): PersonaReferenceIndex {
   root = realpathSync(root);
-  const index = JSON.parse(readFileSync(join(root, 'private/persona-references/index.json'), 'utf8')) as PersonaReferenceIndex;
+  const privateRoot = realpathSync(options.privateDir ?? join(root, 'private'));
+  const index = JSON.parse(readFileSync(join(privateRoot, 'persona-references/index.json'), 'utf8')) as PersonaReferenceIndex;
   if (index.schema_version !== 1 || !index.references || Array.isArray(index.references) || typeof index.references !== 'object') throw new Error('Invalid persona reference index');
-  const manifest = JSON.parse(readFileSync(join(root, 'pilot-manifest.json'), 'utf8'));
+  const manifest = JSON.parse(readFileSync(options.catalog ?? join(root, 'pilot-manifest.json'), 'utf8'));
   for (const [id, entry] of Object.entries(index.references)) {
     if (!/^LP\d\d:[a-z-]+$/.test(id) || !/^private\/persona-references\/[a-zA-Z0-9-]+\.png$/.test(entry.path) || !/^private\/references\/[a-zA-Z0-9.-]+\.png$/.test(entry.source_path) || !/^[a-f0-9]{64}$/.test(entry.sha256) || !['cameo', 'source-only'].includes(entry.reuse) || typeof entry.use_note !== 'string') throw new Error(`Invalid reference: ${id}`);
     const painting = manifest.paintings.find((p: any) => p.id === entry.painting_id);
     const revision = painting?.revisions.find((r: any) => r.id === entry.source_revision);
     if (!painting?.personas.some((p: any) => p.id === id) || !revision || revision.reference.path !== entry.source_path || revision.reference.sha256 !== entry.source_sha256) throw new Error(`Invalid provenance: ${id}`);
-    const source = realpathSync(join(root, entry.source_path)), crop = realpathSync(join(root, entry.path));
-    if (!source.startsWith(root + '/private/references/') || !crop.startsWith(root + '/private/persona-references/')) throw new Error('Reference path escapes private directory');
+    const source = realpathSync(join(privateRoot, entry.source_path.slice('private/'.length))), crop = realpathSync(join(privateRoot, entry.path.slice('private/'.length)));
+    if (!source.startsWith(privateRoot + '/references/') || !crop.startsWith(privateRoot + '/persona-references/')) throw new Error('Reference path escapes private directory');
     validateReference(entry, painting.id, revision.id, sha(source));
     if (sha(crop) !== entry.sha256) throw new Error(`Crop hash mismatch: ${id}`);
   }
