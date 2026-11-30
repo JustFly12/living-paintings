@@ -38,6 +38,7 @@ Use the [LP04 baseline and LP02 chapter briefs](docs/content-pilot.md) for gener
 
 - [Back up and restore the private studio](admin/recovery.md)
 - [Verified pilot status and next milestone](docs/status.md)
+- [Prague weather observations for painting variations](docs/prague-weather.md)
 - [Pilot plan and acceptance cases](2026-11-29-living-paintings.md)
 - [Design and workflow decisions](docs/decisions.md)
 - [Architecture, host discovery and storage budget](docs/architecture.md)
